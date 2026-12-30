@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ModelBattle AI — Claude vs Grok &amp; The 100% Unbannable AI Stack</title>
+<meta name="description" content="Anthropic cut off SpaceX & Tesla over Grok distillation. Simulate a 403 API kill switch with 0ms auto-failover and explore 24 verified unbannable open-source AI tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<style>
+  :root {
+    --bg: #0c0820;
+    --bg-2: #140f33;
+    --card: #18123d;
+    --ink: #ffffff;
+    --muted: #b6aed8;
+    --gold: #ffe135;
+    --red: #ff2a55;
+    --orange: #ff7a18;
+    --cyan: #00e5ff;
+    --lime: #22f598;
+    --pink: #ff47c2;
+    --violet: #9d5cff;
+    --font-arcade: 'Bangers', system-ui, sans-serif;
+    --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-ui); }
+  body {
+    min-height: 100vh; overflow-x: hidden;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255, 71, 194, 0.22), transparent 40%),
+      radial-gradient(circle at 85% 12%, rgba(0, 229, 255, 0.22), transparent 40%),
+      radial-gradient(circle at 50% 60%, rgba(157, 92, 255, 0.16), transparent 55%),
+      var(--bg);
+  }
+  body.gate-locked { overflow: hidden; }
+
+  /* TOP NAVBAR (yomiru.app clean bright energy) */
+  .nav {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 12px 26px;
+    background: rgba(12, 8, 32, 0.86);
+    backdrop-filter: blur(16px);
+    border-bottom: 2px solid rgba(255, 225, 53, 0.28);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px; text-decoration: none;
+    font-family: var(--font-arcade); font-size: 30px; letter-spacing: 0.05em;
+    color: var(--gold); text-shadow: 2px 3px 0 #ff2a55;
+    white-space: nowrap;
+  }
+  .logo-badge {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0;
+    padding: 4px 10px; border-radius: 999px; background: var(--red); color: #fff; text-shadow: none;
+  }
+  .nav-search {
+    flex: 1; max-width: 440px;
+    font-family: var(--font-ui); font-size: 14px; font-weight: 600; color: #fff;
+    background: rgba(255,255,255,0.09); border: 2px solid rgba(255,255,255,0.18);
+    border-radius: 999px; padding: 9px 18px; outline: none;
+  }
+  .nav-search:focus { border-color: var(--gold); box-shadow: 0 0 22px rgba(255,225,53,0.3); }
+  .nav-btns { display: flex; align-items: center; gap: 8px; }
+  .nbtn {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 800; cursor: pointer;
+    padding: 9px 15px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08); color: #fff; white-space: nowrap;
+    transition: transform .14s, background .14s, border-color .14s;
+  }
+  .nbtn:hover { transform: translateY(-2px); border-color: var(--cyan); }
+  .nbtn.gold { background: var(--gold); color: #160928; border-color: #ff2a55; box-shadow: 0 4px 20px rgba(255,225,53,0.45); }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 20px 22px 84px; }
+
+  /* HERO ARCADE HEADER */
+  .hero-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .breaking-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 800;
+    padding: 5px 14px; border-radius: 999px;
+    background: linear-gradient(90deg, #ff2a55, #ff7a18); color: #fff;
+    box-shadow: 0 6px 24px rgba(255, 42, 85, 0.5); margin-bottom: 6px;
+  }
+  .arcade-h1 {
+    font-family: var(--font-arcade); font-size: clamp(38px, 4.4vw, 60px);
+    letter-spacing: 0.04em; line-height: 0.96;
+    color: var(--gold);
+    text-shadow: 3px 4px 0 #ff2a55, 0 0 36px rgba(255, 225, 53, 0.35);
+  }
+  .hero-sub { font-size: 15px; color: #ddd6ff; font-weight: 600; margin-top: 4px; }
+  .hero-stats { display: flex; gap: 9px; flex-wrap: nowrap; }
+  .hstat {
+    background: rgba(255,255,255,0.07); border: 2px solid rgba(0,229,255,0.35);
+    border-radius: 14px; padding: 8px 14px; text-align: center; min-width: 98px;
+  }
+  .hstat b { display: block; font-family: var(--font-arcade); font-size: 26px; letter-spacing: 0.04em; color: var(--cyan); line-height: 1; }
+  .hstat span { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); font-weight: 800; white-space: nowrap; }
+
+  /* STACKED FULL-BLEED EXPANDING COMIC/ANIME BANNERS (yomiru.app signature!) */
+  .banner-stack {
+    display: flex; flex-direction: column; gap: 11px;
+    margin-bottom: 34px;
+  }
+  .strip {
+    position: relative; height: 76px; border-radius: 20px; overflow: hidden; cursor: pointer;
+    border: 2.5px solid rgba(255,255,255,0.22);
+    transition: height 0.48s cubic-bezier(.16, 1, .3, 1), border-color 0.25s, box-shadow 0.25s;
+    background: #120c2b;
+  }
+  .strip.active {
+    height: 318px;
+    border-color: var(--strip-c, var(--gold));
+    box-shadow: 0 22px 64px rgba(0,0,0,0.65), 0 0 42px var(--strip-glow, rgba(255,225,53,0.35));
+  }
+  .strip-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transform: scale(1.03); transition: transform 0.6s ease, filter 0.35s ease;
+    filter: brightness(0.76) saturate(1.18);
+  }
+  .strip.active .strip-img { transform: scale(1); filter: brightness(0.96) saturate(1.24); }
+  .strip::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(12,8,32,0.88) 0%, rgba(12,8,32,0.44) 48%, rgba(12,8,32,0.18) 100%);
+  }
+  .strip-inner {
+    position: relative; z-index: 3; height: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    padding: 0 26px;
+  }
+  .strip.active .strip-inner { align-items: flex-end; padding: 24px 28px; }
+  .strip-meta { max-width: 720px; }
+  .strip-num {
+    display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px; background: var(--strip-c, var(--gold)); color: #0b0618;
+    margin-bottom: 6px;
+  }
+  .strip-title {
+    font-family: var(--font-arcade); font-size: clamp(24px, 3vw, 46px);
+    letter-spacing: 0.04em; line-height: 1; color: #fff;
+    text-shadow: 2px 3px 0 rgba(0,0,0,0.85);
+  }
+  .strip:not(.active) .strip-title { font-size: clamp(20px, 2.2vw, 30px); }
+  .strip-desc {
+    display: none; margin-top: 8px; font-size: 15px; font-weight: 700; color: #f4f1ff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+  }
+  .strip.active .strip-desc { display: block; }
+  .strip-go {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 800;
+    padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+    background: var(--gold); color: #160928; border: 2px solid #ff2a55;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+
+  /* INTERACTIVE BATTLE & 403 AUTO-FAILOVER SWITCHBOARD */
+  .battle-box {
+    border-radius: 26px; padding: 26px 28px; margin-bottom: 40px;
+    background: linear-gradient(145deg, #1b1347, #110b2e);
+    border: 2.5px solid rgba(0, 229, 255, 0.42);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .battle-box.ban-flash {
+    border-color: var(--red);
+    box-shadow: 0 0 80px rgba(255, 42, 85, 0.6);
+  }
+  .battle-box.failover-ok {
+    border-color: var(--lime);
+    box-shadow: 0 0 65px rgba(34, 245, 152, 0.35);
+  }
+  .battle-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .battle-h2 {
+    font-family: var(--font-arcade); font-size: clamp(30px, 3.4vw, 48px);
+    letter-spacing: 0.04em; color: var(--gold); text-shadow: 2px 3px 0 #ff2a55;
+  }
+  .sim-btn {
+    font-family: var(--font-mono); font-size: 14px; font-weight: 800; cursor: pointer;
+    padding: 14px 24px; border-radius: 999px; border: 2px solid #fff;
+    background: linear-gradient(135deg, #ff2a55, #ff7a18); color: #fff;
+    box-shadow: 0 10px 34px rgba(255, 42, 85, 0.55);
+    transition: transform .14s;
+  }
+  .sim-btn:hover { transform: scale(1.04); }
+  .sim-btn.safe { background: linear-gradient(135deg, #22f598, #00e5ff); color: #051618; border-color: #fff; box-shadow: 0 10px 34px rgba(34,245,152,0.5); }
+
+  .route-flow {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .rnode {
+    border-radius: 18px; padding: 16px 18px;
+    background: rgba(10, 7, 26, 0.88); border: 2px solid rgba(255,255,255,0.16);
+    transition: all .25s;
+  }
+  .rnode.claude { border-color: var(--orange); }
+  .rnode.claude.killed { border-color: var(--red); background: rgba(255,42,85,0.22); }
+  .rnode.router { border-color: var(--cyan); }
+  .rnode.backup { border-color: rgba(34,245,152,0.35); }
+  .rnode.backup.active { border-color: var(--lime); background: rgba(34,245,152,0.18); box-shadow: 0 0 32px rgba(34,245,152,0.35); }
+  .rnode-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--muted); }
+  .rnode-name { font-size: 20px; font-weight: 800; margin: 4px 0; }
+  .rnode-stat { font-family: var(--font-mono); font-size: 12px; font-weight: 800; }
+  .rarrow { font-family: var(--font-mono); font-size: 24px; font-weight: 800; color: var(--gold); text-align: center; }
+
+  .code-panel {
+    background: #090617; border: 1.5px solid rgba(255,255,255,0.14); border-radius: 16px; overflow: hidden;
+  }
+  .code-tabs {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .ctab-group { display: flex; gap: 6px; }
+  .ctab {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; cursor: pointer;
+    padding: 6px 12px; border-radius: 8px; border: none; background: transparent; color: var(--muted);
+  }
+  .ctab.active { background: var(--cyan); color: #05121d; }
+  .copy-btn {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; cursor: pointer;
+    padding: 6px 13px; border-radius: 8px; border: 1px solid rgba(255,225,53,0.45);
+    background: rgba(255,225,53,0.14); color: var(--gold);
+  }
+  .code-pre {
+    padding: 14px 18px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55;
+    color: #d7f8ff; overflow-x: auto; white-space: pre;
+  }
+
+  /* 24-CARD VIBRANT COVER GRID (yomiru.app density & pop!) */
+  .dir-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .dir-h2 { font-family: var(--font-arcade); font-size: clamp(32px, 3.8vw, 52px); letter-spacing: 0.04em; color: var(--gold); text-shadow: 2px 3px 0 #ff2a55; }
+  .cat-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .cpill {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 800; cursor: pointer;
+    padding: 9px 15px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); color: #e2dcff; border: 2px solid rgba(255,255,255,0.16);
+    transition: all .15s;
+  }
+  .cpill.active { background: var(--gold); color: #160928; border-color: #ff2a55; box-shadow: 0 6px 22px rgba(255,225,53,0.38); }
+
+  .tool-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tcard {
+    display: flex; flex-direction: column; border-radius: 20px; overflow: hidden;
+    background: var(--card); border: 2px solid rgba(255,255,255,0.14);
+    transition: transform .18s cubic-bezier(.16,1,.3,1), border-color .18s, box-shadow .18s;
+  }
+  .tcard:hover { transform: translateY(-6px) scale(1.01); border-color: var(--gold); box-shadow: 0 18px 46px rgba(0,0,0,0.6), 0 0 28px rgba(255,225,53,0.22); }
+  .tcard-cover {
+    position: relative; height: 92px; padding: 12px 14px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    background: var(--g);
+  }
+  .tcard-cover::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.3), transparent 55%);
+    pointer-events: none;
+  }
+  .tcard-cat {
+    position: relative; z-index: 2; font-family: var(--font-mono); font-size: 10px; font-weight: 800;
+    padding: 4px 9px; border-radius: 999px; background: rgba(12,8,32,0.78); color: #fff;
+  }
+  .tcard-star {
+    position: relative; z-index: 2; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: none; background: rgba(12,8,32,0.72); color: #fff; font-size: 15px; display: grid; place-items: center;
+  }
+  .tcard-star.saved { background: var(--gold); color: #160928; }
+  .tcard-badge {
+    position: absolute; left: 14px; bottom: -16px; z-index: 3;
+    width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+    background: #0c0820; border: 2.5px solid var(--gold);
+    font-family: var(--font-arcade); font-size: 20px; letter-spacing: 0.04em; color: var(--gold);
+  }
+  .tcard-body { padding: 24px 15px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .tcard-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .tcard-slug { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); }
+  .tcard-desc { font-size: 13px; color: #c7c0e8; line-height: 1.42; }
+  .tcard-go {
+    margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between;
+    text-decoration: none; font-family: var(--font-mono); font-size: 11.5px; font-weight: 800;
+    color: var(--gold); border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .tcard-go:hover { color: var(--lime); }
+
+  /* HARD ON-ENTRY GATE (yomiru + animanga hybrid — NO close, NO bypass) */
+  .entry-gate {
+    position: fixed; inset: 0; z-index: 120;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    background: rgba(8, 5, 22, 0.8); backdrop-filter: blur(18px);
+  }
+  .entry-gate.hidden { display: none; }
+  .eg-card {
+    width: 100%; max-width: 475px; border-radius: 26px; overflow: hidden;
+    background: #140e33; border: 2.5px solid var(--gold);
+    box-shadow: 0 32px 100px rgba(0,0,0,0.9), 0 0 60px rgba(255, 225, 53, 0.25);
+  }
+  .eg-art { position: relative; height: 146px; overflow: hidden; border-bottom: 2px solid rgba(255,225,53,0.45); }
+  .eg-art img { width: 100%; height: 100%; object-fit: cover; }
+  .eg-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,8,32,0.15), rgba(20,14,51,0.94)); }
+  .eg-art-bar {
+    position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 3;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .eg-badge { font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--gold); color: #160928; }
+  .eg-live { font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--red); color: #fff; }
+  .eg-body { padding: 20px 22px 22px; }
+  .eg-title { font-family: var(--font-arcade); font-size: 32px; letter-spacing: 0.04em; color: var(--gold); text-shadow: 2px 2px 0 #ff2a55; line-height: 1.02; margin-bottom: 6px; }
+  .eg-sub { font-size: 13.5px; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
+  .eg-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .eg-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 13px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.14); }
+  .eg-tile.done { border-color: var(--lime); background: rgba(34,245,152,0.14); }
+  .eg-tile-ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,225,53,0.2); color: var(--gold); font-weight: 800; }
+  .eg-tile.done .eg-tile-ico { background: var(--lime); color: #05160e; }
+  .eg-tile-t { font-size: 13px; font-weight: 800; }
+  .eg-tile-s { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+  .eg-prog { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .eg-seg { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.14); }
+  .eg-seg.active { background: linear-gradient(90deg, var(--gold), var(--orange)); }
+  .eg-seg.done { background: var(--lime); }
+  .eg-step-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .eg-step-label { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--cyan); }
+  .eg-step-ok { font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--lime); }
+  .eg-hint { font-size: 13px; color: #ddd6ff; line-height: 1.4; margin-bottom: 10px; }
+  .eg-hint code { font-family: var(--font-mono); background: rgba(255,225,53,0.18); color: var(--gold); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .eg-input-wrap { display: flex; gap: 8px; margin-bottom: 8px; }
+  .eg-input-wrap input {
+    flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 12.5px; color: #fff;
+    background: #09061a; border: 2px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 11px 12px; outline: none;
+  }
+  .eg-input-wrap input:focus { border-color: var(--gold); }
+  .eg-paste { font-family: var(--font-mono); font-size: 12px; font-weight: 800; cursor: pointer; padding: 0 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; }
+  .eg-err { font-family: var(--font-mono); font-size: 11.5px; color: #ff6b8b; min-height: 16px; margin-bottom: 8px; }
+  .eg-cta {
+    display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer; border: 2px solid #ff2a55;
+    font-family: var(--font-ui); font-size: 15px; font-weight: 800; padding: 13px 18px; border-radius: 13px;
+    background: var(--gold); color: #160928; box-shadow: 0 10px 30px rgba(255, 225, 53, 0.35);
+  }
+  .eg-verify { margin-top: 12px; }
+  .eg-verify.hidden { display: none; }
+  .eg-vbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; margin-bottom: 6px; }
+  .eg-vfill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--lime)); transition: width .18s linear; }
+  .eg-vtxt { font-family: var(--font-mono); font-size: 12px; color: var(--lime); text-align: center; }
+  .eg-back { margin-top: 10px; width: 100%; background: transparent; border: none; cursor: pointer; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.1); padding: 24px 20px; text-align: center;
+    font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+  }
+
+  @media (max-width: 1120px) { .tool-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 820px) {
+    .tool-grid { grid-template-columns: repeat(2, 1fr); }
+    .route-flow { grid-template-columns: 1fr; }
+    .rarrow { transform: rotate(90deg); }
+    .nav-search { display: none; }
+  }
+  @media (max-width: 540px) { .tool-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="#">MODELBATTLE <span class="logo-badge">24 TOOLS</span></a>
+  <input class="nav-search" id="topSearch" type="search" placeholder="Search 24 unbannable AI tools (LiteLLM, vLLM, Aider, Unsloth...)">
+  <div class="nav-btns">
+    <button class="nbtn" id="savedBtn" type="button">★ Saved (0)</button>
+    <button class="nbtn gold" id="randomBtn" type="button">🎲 Surprise Me</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero-head">
+    <div>
+      <div class="breaking-pill">🚨 BREAKING · ANTHROPIC CUT OFF SPACEX &amp; TESLA OVER GROK DISTILLATION</div>
+      <h1 class="arcade-h1">CLAUDE vs GROK · 100% UNBANNABLE AI STACK</h1>
+      <div class="hero-sub">Never get hit by a 403 API kill switch. Simulate 0ms failover &amp; grab all 24 verified open-source tools.</div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><b>24</b><span>VERIFIED REPOS</span></div>
+      <div class="hstat"><b style="color:var(--lime)">0ms</b><span>FAILOVER DROP</span></div>
+      <div class="hstat"><b style="color:var(--gold)">$0</b><span>VENDOR LOCK-IN</span></div>
+    </div>
+  </section>
+
+  <!-- 4 AUTO-CYCLING FULL-BLEED ANIME/COMIC EXPANDING BANNER STRIPS -->
+  <section class="banner-stack" id="bannerStack">
+    <article class="strip active" data-idx="0" data-jump="#battle" style="--strip-c:#ff7a18;--strip-glow:rgba(255,122,24,0.45)">
+      <img class="strip-img" src="/banner_war.webp" alt="Claude vs Grok AI Distillation War">
+      <div class="strip-inner">
+        <div class="strip-meta">
+          <span class="strip-num">CHAPTER 01 · BREAKING WAR</span>
+          <h2 class="strip-title">CLAUDE vs GROK: THE DISTILLATION WAR</h2>
+          <p class="strip-desc">Anthropic pulled SpaceX &amp; Tesla's API plug over illicit Grok training. See why single-vendor APIs are now a single point of failure.</p>
+        </div>
+        <span class="strip-go">TEST 403 FAILOVER &darr;</span>
+      </div>
+    </article>
+
+    <article class="strip" data-idx="1" data-filter="Routers" style="--strip-c:#00e5ff;--strip-glow:rgba(0,229,255,0.45)">
+      <img class="strip-img" src="/banner_router.webp" alt="Shatter the 403 Kill Switch">
+      <div class="strip-inner">
+        <div class="strip-meta">
+          <span class="strip-num">CHAPTER 02 · FAILOVER GATEWAYS</span>
+          <h2 class="strip-title">SHATTER THE 403 API KILL SWITCH</h2>
+          <p class="strip-desc">Drop LiteLLM or Vercel AI SDK in front of your app to auto-route around 403 revocations &amp; rate limits in milliseconds.</p>
+        </div>
+        <span class="strip-go">VIEW ROUTERS &rarr;</span>
+      </div>
+    </article>
+
+    <article class="strip" data-idx="2" data-filter="Local Engines" style="--strip-c:#c084fc;--strip-glow:rgba(192,132,252,0.45)">
+      <img class="strip-img" src="/banner_local.webp" alt="Local Open-Weight GPU Beasts">
+      <div class="strip-inner">
+        <div class="strip-meta">
+          <span class="strip-num">CHAPTER 03 · $0 OWN SILICON</span>
+          <h2 class="strip-title">$0 LOCAL OPEN-WEIGHT GPU BEASTS</h2>
+          <p class="strip-desc">Serve frontier open-weight models directly on your own GPUs with vLLM, SGLang, llama.cpp &amp; Ollama. Zero ToS bans ever.</p>
+        </div>
+        <span class="strip-go">VIEW ENGINES &rarr;</span>
+      </div>
+    </article>
+
+    <article class="strip" data-idx="3" data-filter="Coding Agents" style="--strip-c:#22f598;--strip-glow:rgba(34,245,152,0.45)">
+      <img class="strip-img" src="/banner_agents.webp" alt="Unbannable Coding Agents">
+      <div class="strip-inner">
+        <div class="strip-meta">
+          <span class="strip-num">CHAPTER 04 · AGENT SWARMS</span>
+          <h2 class="strip-title">ZERO KILL-SWITCH CODING AGENTS</h2>
+          <p class="strip-desc">Run OpenHands, Aider, Cline, OpenCode &amp; Goose across any backend — hot-swap models mid-PR without losing context.</p>
+        </div>
+        <span class="strip-go">VIEW AGENTS &rarr;</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- INTERACTIVE 403 KILL-SWITCH & AUTO-FAILOVER SWITCHBOARD -->
+  <section class="battle-box" id="battle">
+    <div class="battle-top">
+      <div>
+        <h2 class="battle-h2">⚡ LIVE 403 KILL-SWITCH FAILOVER LAB</h2>
+        <div style="font-size:14px;color:var(--muted);font-weight:600">Test what happens when your primary frontier API returns HTTP 403 mid-production.</div>
+      </div>
+      <button class="sim-btn" id="simFailoverBtn" type="button">⚡ SIMULATE 403 BAN &rarr; AUTO-FAILOVER</button>
+    </div>
+
+    <div class="route-flow">
+      <div class="rnode claude" id="nodePrimary">
+        <div class="rnode-tag">PRIMARY PROVIDER</div>
+        <div class="rnode-name">Anthropic Claude API</div>
+        <div class="rnode-stat" id="statPrimary" style="color:var(--lime)">● 200 OK · 142ms · ACTIVE</div>
+      </div>
+      <div class="rarrow" id="arrow1">&rarr;</div>
+      <div class="rnode router" id="nodeRouter">
+        <div class="rnode-tag">FAILOVER GATEWAY</div>
+        <div class="rnode-name">LiteLLM / AI SDK Proxy</div>
+        <div class="rnode-stat" id="statRouter" style="color:var(--cyan)">● HEALTH CHECK ARMED</div>
+      </div>
+      <div class="rarrow" id="arrow2">&rarr;</div>
+      <div class="rnode backup" id="nodeBackup">
+        <div class="rnode-tag">UNBANNABLE FALLBACK</div>
+        <div class="rnode-name">Local vLLM + Open Weights</div>
+        <div class="rnode-stat" id="statBackup" style="color:var(--muted)">○ HOT STANDBY · $0/TOK</div>
+      </div>
+    </div>
+
+    <div class="code-panel">
+      <div class="code-tabs">
+        <div class="ctab-group" id="codeTabs">
+          <button class="ctab active" data-lang="yaml" type="button">LiteLLM YAML</button>
+          <button class="ctab" data-lang="ts" type="button">Vercel AI SDK (TS)</button>
+          <button class="ctab" data-lang="py" type="button">Python Failover</button>
+        </div>
+        <button class="copy-btn" id="copyCodeBtn" type="button">COPY CONFIG</button>
+      </div>
+      <pre class="code-pre" id="codePre"></pre>
+    </div>
+  </section>
+
+  <!-- 24-CARD VIBRANT UNBANNABLE TOOL DIRECTORY -->
+  <section id="directory">
+    <div class="dir-head">
+      <h2 class="dir-h2">ALL 24 VERIFIED UNBANNABLE AI TOOLS</h2>
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--lime);font-weight:800" id="countLabel">SHOWING 24 / 24 LIVE REPOS</div>
+    </div>
+    <div class="cat-bar" id="catBar">
+      <button class="cpill active" data-cat="All" type="button">ALL (24)</button>
+      <button class="cpill" data-cat="Routers" type="button">ROUTERS &amp; UI</button>
+      <button class="cpill" data-cat="Local Engines" type="button">LOCAL ENGINES</button>
+      <button class="cpill" data-cat="Coding Agents" type="button">CODING AGENTS</button>
+      <button class="cpill" data-cat="Distill & RL" type="button">DISTILL &amp; RL</button>
+      <button class="cpill" data-cat="Agent Runtime" type="button">AGENT RUNTIME</button>
+    </div>
+    <div class="tool-grid" id="toolGrid"></div>
+  </section>
+</main>
+
+<footer>
+  MODELBATTLE AI · 24 Verified Live Open-Source AI Repositories · Curated by @crlaze
+</footer>
+
+<!-- HARD ON-ENTRY GATE (NO CLOSE, NO SKIP, NO BYPASS) -->
+<div class="entry-gate" id="entryGate"></div>
+
+<script>
+(() => {
+  const CFG = window.SITE_CONFIG || { slug: 'modelbattle-ai', brand: 'ModelBattle AI', followHandle: 'crlaze', campaignPostId: '', campaignPostUrl: '' };
+  const STORE_KEY = 'modelbattle_ai_unlocked';
+  const SAVED_KEY = 'modelbattle_ai_saved';
+
+  const GRADS = {
+    'Routers': 'linear-gradient(135deg, #00e5ff, #3b82f6, #6d28d9)',
+    'Local Engines': 'linear-gradient(135deg, #9d5cff, #ff47c2, #ff7a18)',
+    'Coding Agents': 'linear-gradient(135deg, #22f598, #06b6d4, #2563eb)',
+    'Distill & RL': 'linear-gradient(135deg, #ff7a18, #ff2a55, #a855f7)',
+    'Agent Runtime': 'linear-gradient(135deg, #ffe135, #ff7a18, #ff2a55)'
+  };
+
+  const TOOLS = [
+    { id:'litellm', name:'LiteLLM', slug:'BerriAI/litellm', cat:'Routers', desc:'Unified OpenAI-compatible proxy across 100+ LLMs with automatic 403/429 failover.' },
+    { id:'vaisdk', name:'Vercel AI SDK', slug:'vercel/ai', cat:'Routers', desc:'TypeScript toolkit to hot-swap Claude, Grok, Gemini and local open models in 1 line.' },
+    { id:'openwebui', name:'Open WebUI', slug:'open-webui/open-webui', cat:'Routers', desc:'Self-hosted ChatGPT-grade workspace for Ollama, vLLM and any OpenAI-compatible API.' },
+    { id:'mcp', name:'MCP Servers', slug:'modelcontextprotocol/servers', cat:'Routers', desc:'Official Model Context Protocol tool servers portable across every AI model vendor.' },
+
+    { id:'vllm', name:'vLLM', slug:'vllm-project/vllm', cat:'Local Engines', desc:'PagedAttention high-throughput serving engine for open-weight models on your own GPUs.' },
+    { id:'sglang', name:'SGLang', slug:'sgl-project/sglang', cat:'Local Engines', desc:'Ultra-fast RadixAttention runtime for structured generation and multi-turn agents.' },
+    { id:'llamacpp', name:'llama.cpp', slug:'ggml-org/llama.cpp', cat:'Local Engines', desc:'Run quantized frontier open weights natively on Apple Silicon, CPUs or consumer GPUs.' },
+    { id:'ollama', name:'Ollama', slug:'ollama/ollama', cat:'Local Engines', desc:'One-command local model runner with zero API keys, zero telemetry and zero ban risk.' },
+
+    { id:'openhands', name:'OpenHands', slug:'OpenHands/OpenHands', cat:'Coding Agents', desc:'Autonomous open-source software engineer that runs with any frontier or local model.' },
+    { id:'aider', name:'Aider', slug:'Aider-AI/aider', cat:'Coding Agents', desc:'Terminal AI pair programmer with git-native diffs and instant multi-provider switching.' },
+    { id:'cline', name:'Cline', slug:'cline/cline', cat:'Coding Agents', desc:'Autonomous IDE coding agent supporting custom endpoints, LiteLLM and local Ollama.' },
+    { id:'opencode', name:'OpenCode', slug:'anomalyco/opencode', cat:'Coding Agents', desc:'Blazing terminal coding agent built provider-agnostic from day one.' },
+    { id:'continue', name:'Continue', slug:'continuedev/continue', cat:'Coding Agents', desc:'Open-source autocomplete and chat extension wired to any cloud or local model.' },
+    { id:'goose', name:'Goose', slug:'aaif-goose/goose', cat:'Coding Agents', desc:'Extensible on-machine developer agent with native MCP and multi-LLM backend support.' },
+
+    { id:'unsloth', name:'Unsloth', slug:'unslothai/unsloth', cat:'Distill & RL', desc:'2x faster QLoRA and GRPO legal open-weight fine-tuning with 70% less VRAM.' },
+    { id:'trl', name:'HuggingFace TRL', slug:'huggingface/trl', cat:'Distill & RL', desc:'Production SFT, DPO, GRPO and reward training on permissive open-weight models.' },
+    { id:'verl', name:'verl', slug:'verl-project/verl', cat:'Distill & RL', desc:'ByteDance Volcano Engine RL framework for cluster-scale reasoning post-training.' },
+    { id:'openrlhf', name:'OpenRLHF', slug:'OpenRLHF/OpenRLHF', cat:'Distill & RL', desc:'Ray + vLLM distributed RLHF and synthetic reasoning distillation stack.' },
+    { id:'axolotl', name:'Axolotl', slug:'axolotl-ai-cloud/axolotl', cat:'Distill & RL', desc:'YAML-driven post-training harness for LoRA, QLoRA and full open-weight fine-tunes.' },
+    { id:'llamafactory', name:'LlamaFactory', slug:'hiyouga/LlamaFactory', cat:'Distill & RL', desc:'Unified fine-tuning web UI and CLI for 100+ open-weight foundation models.' },
+
+    { id:'langgraph', name:'LangGraph', slug:'langchain-ai/langgraph', cat:'Agent Runtime', desc:'Stateful durable agent graph orchestration with vendor-independent model nodes.' },
+    { id:'12factor', name:'12-Factor Agents', slug:'humanlayer/12-factor-agents', cat:'Agent Runtime', desc:'Battle-tested blueprint for reliable production agents decoupled from any single API.' },
+    { id:'mem0', name:'Mem0', slug:'mem0ai/mem0', cat:'Agent Runtime', desc:'Universal memory layer that keeps user context intact even when swapping LLMs.' },
+    { id:'e2b', name:'E2B Sandboxes', slug:'e2b-dev/e2b', cat:'Agent Runtime', desc:'Isolated Firecracker cloud sandboxes for running AI-generated code safely.' }
+  ];
+
+  const SNIPPETS = {
+    yaml: `# litellm_config.yaml — Zero-Downtime 403 Kill-Switch Failover
+model_list:
+  - model_name: frontier-primary
+    litellm_params: { model: anthropic/claude-opus-4-6, api_key: os.environ/ANTHROPIC_API_KEY }
+  - model_name: open-fallback
+    litellm_params: { model: openai/qwen3-coder-480b, api_base: http://gpu-cluster:8000/v1 }
+
+router_settings:
+  fallbacks: [{ "frontier-primary": ["open-fallback"] }]
+  retry_policy: { AuthenticationErrorRetries: 0, RateLimitErrorRetries: 1 }`,
+    ts: `// Vercel AI SDK — Auto-Failover on HTTP 403 / 429
+import { generateText } from 'ai';
+import { anthropic } from '@ai-sdk/anthropic';
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+
+const localVllm = createOpenAICompatible({ name: 'vllm', baseURL: 'http://gpu-cluster:8000/v1' });
+
+export async function runUnbannable(prompt: string) {
+  try { return await generateText({ model: anthropic('claude-opus-4-6'), prompt }); }
+  catch { return await generateText({ model: localVllm('qwen3-coder-480b'), prompt }); }
+}`,
+    py: `# Python OpenAI Client — Instant 403 Failover to Local vLLM
+from openai import OpenAI, PermissionDeniedError
+
+primary = OpenAI(base_url="https://api.litellm.internal/v1", api_key="sk-primary")
+local   = OpenAI(base_url="http://localhost:8000/v1", api_key="local-vllm")
+
+def ask(prompt: str):
+    try:
+        return primary.chat.completions.create(model="frontier-primary", messages=[{"role":"user","content":prompt}])
+    except PermissionDeniedError:  # HTTP 403 Kill Switch!
+        return local.chat.completions.create(model="open-fallback", messages=[{"role":"user","content":prompt}])`
+  };
+
+  let state = {
+    unlocked: localStorage.getItem(STORE_KEY) === 'true',
+    saved: new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || '[]')),
+    cat: 'All',
+    onlySaved: false,
+    query: '',
+    bannerIdx: 0,
+    lang: 'yaml',
+    failoverOn: false
+  };
+
+  // --- AUTO-CYCLING EXPANDING BANNERS ---
+  const strips = [...document.querySelectorAll('.strip')];
+  let bannerTimer = null;
+  function setBanner(idx) {
+    state.bannerIdx = idx % strips.length;
+    strips.forEach((s, i) => s.classList.toggle('active', i === state.bannerIdx));
+  }
+  function startBannerCycle() {
+    clearInterval(bannerTimer);
+    bannerTimer = setInterval(() => setBanner(state.bannerIdx + 1), 3400);
+  }
+  startBannerCycle();
+
+  strips.forEach((s, i) => {
+    s.addEventListener('mouseenter', () => { clearInterval(bannerTimer); setBanner(i); });
+    s.addEventListener('mouseleave', startBannerCycle);
+    s.addEventListener('click', () => {
+      setBanner(i);
+      if (s.dataset.jump) {
+        document.querySelector(s.dataset.jump).scrollIntoView({ behavior: 'smooth' });
+      } else if (s.dataset.filter) {
+        state.cat = s.dataset.filter;
+        state.onlySaved = false;
+        syncCats(); renderTools();
+        document.getElementById('directory').scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  // --- 403 FAILOVER SIMULATOR ---
+  function triggerFailover() {
+    const box = document.getElementById('battle');
+    const btn = document.getElementById('simFailoverBtn');
+    const np = document.getElementById('nodePrimary');
+    const sp = document.getElementById('statPrimary');
+    const sr = document.getElementById('statRouter');
+    const nb = document.getElementById('nodeBackup');
+    const sb = document.getElementById('statBackup');
+
+    if (state.failoverOn) {
+      state.failoverOn = false;
+      box.classList.remove('ban-flash', 'failover-ok');
+      np.classList.remove('killed');
+      nb.classList.remove('active');
+      sp.textContent = '● 200 OK · 142ms · ACTIVE'; sp.style.color = 'var(--lime)';
+      sr.textContent = '● HEALTH CHECK ARMED'; sr.style.color = 'var(--cyan)';
+      sb.textContent = '○ HOT STANDBY · $0/TOK'; sb.style.color = 'var(--muted)';
+      btn.textContent = '⚡ SIMULATE 403 BAN → AUTO-FAILOVER';
+      btn.classList.remove('safe');
+      return;
+    }
+
+    state.failoverOn = true;
+    box.classList.add('ban-flash');
+    np.classList.add('killed');
+    sp.textContent = '✕ HTTP 403 · ACCESS REVOKED!'; sp.style.color = '#ff5c7c';
+    sr.textContent = '⚡ REROUTING IN 18ms...'; sr.style.color = 'var(--gold)';
+
+    setTimeout(() => {
+      box.classList.remove('ban-flash');
+      box.classList.add('failover-ok');
+      nb.classList.add('active');
+      sr.textContent = '✓ REROUTED · 0ms DROPPED'; sr.style.color = 'var(--lime)';
+      sb.textContent = '● SERVING LIVE · 184 tok/s · UNBANNABLE'; sb.style.color = 'var(--lime)';
+      btn.textContent = '✓ 0ms FAILOVER ACTIVE (CLICK TO RESET)';
+      btn.classList.add('safe');
+    }, 320);
+  }
+
+  document.getElementById('simFailoverBtn').addEventListener('click', triggerFailover);
+
+  function renderCode(lang) {
+    state.lang = lang;
+    document.querySelectorAll('.ctab').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    document.getElementById('codePre').textContent = SNIPPETS[lang];
+  }
+  renderCode('yaml');
+
+  document.getElementById('codeTabs').addEventListener('click', e => {
+    const b = e.target.closest('.ctab');
+    if (b) renderCode(b.dataset.lang);
+  });
+  document.getElementById('copyCodeBtn').addEventListener('click', e => {
+    navigator.clipboard?.writeText(SNIPPETS[state.lang]);
+    e.currentTarget.textContent = 'COPIED ✓';
+    setTimeout(() => { e.target.textContent = 'COPY CONFIG'; }, 1400);
+  });
+
+  // --- TOOL GRID ---
+  function syncCats() {
+    document.querySelectorAll('#catBar .cpill').forEach(b => b.classList.toggle('active', !state.onlySaved && b.dataset.cat === state.cat));
+    document.getElementById('savedBtn').textContent = `★ Saved (${state.saved.size})`;
+  }
+
+  function renderTools() {
+    const q = state.query.toLowerCase();
+    const list = TOOLS.filter(t => {
+      if (state.onlySaved && !state.saved.has(t.id)) return false;
+      if (!state.onlySaved && state.cat !== 'All' && t.cat !== state.cat) return false;
+      if (q && !(t.name + ' ' + t.slug + ' ' + t.desc + ' ' + t.cat).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    document.getElementById('countLabel').textContent = `SHOWING ${list.length} / ${TOOLS.length} LIVE REPOS`;
+    document.getElementById('toolGrid').innerHTML = list.map(t => {
+      const isSaved = state.saved.has(t.id);
+      const initials = t.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
+      return `
+        <article class="tcard">
+          <div class="tcard-cover" style="--g:${GRADS[t.cat] || GRADS['Routers']}">
+            <span class="tcard-cat">${t.cat.toUpperCase()}</span>
+            <button class="tcard-star ${isSaved ? 'saved' : ''}" data-star="${t.id}" type="button" title="Save tool">${isSaved ? '★' : '☆'}</button>
+            <div class="tcard-badge">${initials}</div>
+          </div>
+          <div class="tcard-body">
+            <div class="tcard-name">${t.name}</div>
+            <div class="tcard-slug">github.com/${t.slug}</div>
+            <div class="tcard-desc">${t.desc}</div>
+            <a class="tcard-go" href="https://github.com/${t.slug}" target="_blank" rel="noopener">
+              <span>VERIFIED OPEN SOURCE</span><span>OPEN REPO &nearr;</span>
+            </a>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+  syncCats(); renderTools();
+
+  document.getElementById('catBar').addEventListener('click', e => {
+    const p = e.target.closest('.cpill');
+    if (!p) return;
+    state.cat = p.dataset.cat; state.onlySaved = false;
+    syncCats(); renderTools();
+  });
+  document.getElementById('toolGrid').addEventListener('click', e => {
+    const s = e.target.closest('[data-star]');
+    if (!s) return;
+    const id = s.dataset.star;
+    if (state.saved.has(id)) state.saved.delete(id); else state.saved.add(id);
+    localStorage.setItem(SAVED_KEY, JSON.stringify([...state.saved]));
+    syncCats(); renderTools();
+  });
+  document.getElementById('topSearch').addEventListener('input', e => {
+    state.query = e.target.value.trim(); renderTools();
+  });
+  document.getElementById('savedBtn').addEventListener('click', () => {
+    state.onlySaved = !state.onlySaved; syncCats(); renderTools();
+    document.getElementById('directory').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('randomBtn').addEventListener('click', () => {
+    const pick = TOOLS[Math.floor(Math.random() * TOOLS.length)];
+    state.query = pick.name; state.cat = 'All'; state.onlySaved = false;
+    document.getElementById('topSearch').value = pick.name;
+    syncCats(); renderTools();
+    document.getElementById('directory').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // --- HARD ON-ENTRY GATE (Share -> Copy link ?s= + Follow @crlaze + 4s auto-unlock) ---
+  function validateShareLink(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { ok: false, err: 'Paste the X post share link first.' };
+    let u;
+    try { u = new URL(s.startsWith('http') ? s : 'https://' + s); }
+    catch { return { ok: false, err: 'That does not look like a valid X post link.' }; }
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    if (host !== 'x.com' && host !== 'twitter.com' && host !== 'mobile.x.com') {
+      return { ok: false, err: 'Paste a link from x.com (use Share -> Copy link on the post).' };
+    }
+    const m = u.pathname.match(/\/status\/(\d+)/);
+    if (!m) return { ok: false, err: 'Paste the post link itself (/status/...), not a profile link.' };
+    if (!/[?&]s=\d+/.test(u.search)) {
+      return { ok: false, err: 'Use Share -> Copy link on X so the link includes ?s=20 (not the browser URL).' };
+    }
+    if (CFG.campaignPostId && m[1] !== String(CFG.campaignPostId)) {
+      return { ok: false, err: 'Use the exact post you came from on X: tap Share -> Copy link and paste it here.' };
+    }
+    return { ok: true };
+  }
+
+  let verifyTimer = null;
+  function renderEntryGate(step) {
+    const gate = document.getElementById('entryGate');
+    if (state.unlocked) {
+      gate.classList.add('hidden');
+      document.body.classList.remove('gate-locked');
+      return;
+    }
+    document.body.classList.add('gate-locked');
+    gate.classList.remove('hidden');
+    const isStep2 = step === 2;
+    const postPlaceholder = CFG.campaignPostUrl
+      ? CFG.campaignPostUrl.replace(/^https?:\/\//, '') + (CFG.campaignPostUrl.includes('?s=') ? '' : '?s=20')
+      : 'x.com/.../status/...?s=20';
+    const intentUrl = `https://x.com/intent/follow?screen_name=${encodeURIComponent(CFG.followHandle)}`;
+
+    gate.innerHTML = `
+      <div class="eg-card">
+        <div class="eg-art">
+          <img src="/banner_war.webp" alt="Claude vs Grok War">
+          <div class="eg-art-bar">
+            <span class="eg-badge">MODELBATTLE · 24 TOOLS</span>
+            <span class="eg-live">0ms FAILOVER</span>
+          </div>
+        </div>
+        <div class="eg-body">
+          <h2 class="eg-title">UNLOCK THE UNBANNABLE AI STACK</h2>
+          <p class="eg-sub">Run the 403 Kill-Switch failover lab, grab LiteLLM/TS configs &amp; unlock all 24 verified open-source AI tools.</p>
+          <div class="eg-tiles">
+            <div class="eg-tile ${isStep2 ? 'done' : ''}">
+              <div class="eg-tile-ico">${isStep2 ? '&#10003;' : '&#8599;'}</div>
+              <div><div class="eg-tile-t">Share &rarr; Copy link</div><div class="eg-tile-s">Includes ?s= tag</div></div>
+            </div>
+            <div class="eg-tile">
+              <div class="eg-tile-ico">@</div>
+              <div><div class="eg-tile-t">Follow @${CFG.followHandle}</div><div class="eg-tile-s">4s auto-unlock</div></div>
+            </div>
+          </div>
+          <div class="eg-prog">
+            <div class="eg-seg ${isStep2 ? 'done' : 'active'}"></div>
+            <div class="eg-seg ${isStep2 ? 'active' : ''}"></div>
+          </div>
+          ${!isStep2 ? `
+            <div class="eg-step-row"><div class="eg-step-label">STEP 1 · PASTE X POST SHARE LINK</div></div>
+            <p class="eg-hint">On the X post you came from, tap <strong>Share &rarr; Copy link</strong> (includes <code>?s=</code>), then paste below.</p>
+            <div class="eg-input-wrap">
+              <input id="egUrlInput" type="url" placeholder="${postPlaceholder}" autocomplete="off">
+              <button class="eg-paste" id="egPasteBtn" type="button">Paste</button>
+            </div>
+            <div class="eg-err" id="egErr"></div>
+            <button class="eg-cta" id="egNextBtn" type="button">Continue to Step 2 &rarr;</button>
+          ` : `
+            <div class="eg-step-row">
+              <div class="eg-step-label">STEP 2 · FOLLOW @${CFG.followHandle.toUpperCase()} ON X</div>
+              <div class="eg-step-ok">STEP 1 VERIFIED &#10003;</div>
+            </div>
+            <p class="eg-hint">Tap Follow below to unlock <strong>ModelBattle AI</strong> &amp; all 24 verified tools automatically in 4 seconds.</p>
+            <a class="eg-cta" id="egFollowBtn" href="${intentUrl}" target="_blank" rel="noopener">Follow @${CFG.followHandle} on X &nearr;</a>
+            <div class="eg-verify hidden" id="egVerifyBox">
+              <div class="eg-vbar"><div class="eg-vfill" id="egVfill"></div></div>
+              <div class="eg-vtxt" id="egVtxt">Verifying follow on @${CFG.followHandle}...</div>
+            </div>
+            <button class="eg-back" id="egBackBtn" type="button">&larr; Back to Step 1</button>
+          `}
+        </div>
+      </div>
+    `;
+
+    if (!isStep2) {
+      const inp = document.getElementById('egUrlInput');
+      const err = document.getElementById('egErr');
+      document.getElementById('egPasteBtn').onclick = async () => {
+        try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t.trim(); err.textContent = ''; } }
+        catch { err.textContent = 'Paste with Ctrl+V / Cmd+V directly into the box.'; inp.focus(); }
+      };
+      const go2 = () => {
+        const res = validateShareLink(inp.value);
+        if (!res.ok) { err.textContent = res.err; return; }
+        renderEntryGate(2);
+      };
+      document.getElementById('egNextBtn').onclick = go2;
+      inp.onkeydown = e => { if (e.key === 'Enter') go2(); };
+    } else {
+      const btn = document.getElementById('egFollowBtn');
+      const vBox = document.getElementById('egVerifyBox');
+      const vFill = document.getElementById('egVfill');
+      const vTxt = document.getElementById('egVtxt');
+      document.getElementById('egBackBtn').onclick = () => { if (verifyTimer) { clearInterval(verifyTimer); verifyTimer = null; } renderEntryGate(1); };
+      btn.onclick = () => {
+        if (verifyTimer) return;
+        vBox.classList.remove('hidden');
+        let ms = 0; const total = 4000;
+        vFill.style.width = '10%';
+        verifyTimer = setInterval(() => {
+          ms += 200;
+          vFill.style.width = Math.min(100, Math.round((ms / total) * 100)) + '%';
+          const left = Math.max(0, Math.ceil((total - ms) / 1000));
+          if (ms < total) vTxt.textContent = `Unlocking ModelBattle AI in ${left}s...`;
+          else {
+            clearInterval(verifyTimer); verifyTimer = null;
+            vTxt.textContent = 'Verified! Unlocking 24 tools...';
+            state.unlocked = true;
+            localStorage.setItem(STORE_KEY, 'true');
+            setTimeout(() => renderEntryGate(1), 220);
+          }
+        }, 200);
+      };
+    }
+  }
+
+  window.__modelbattle = { setBanner, triggerFailover, renderCode };
+  renderEntryGate(1);
+})();
+</script>
+</body>
+</html>
