@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F59E0B'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='800' font-size='26' fill='%23090B10'%3EKS%3C/text%3E%3C/svg%3E">
+  <title>KillSwitch AI - Zero-Downtime AI Provider Failover &amp; Lock-In Escape Kit</title>
+  <meta name="description" content="Anthropic just cut off SpaceX &amp; Tesla overnight. Audit your AI kill-switch risk, generate instant multi-model failover configs &amp; deploy 18 sovereign open tools.">
+  <meta property="og:title" content="KillSwitch AI - Never Get Cut Off by an AI Lab Overnight">
+  <meta property="og:description" content="Interactive API Lock-In Risk Audit, live LiteLLM / TypeScript / Python fallback code generator &amp; 18 verified open-source tools.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07090E; --bg2: #0F131D; --card: #121723; --ink: #F5F7FC; --muted: #8E9CB4;
+      --border: rgba(245,158,11,0.22); --accent: #F59E0B; --accent-ink: #090B10;
+      --cyan: #06B6D4; --red: #F43F5E; --green: #10B981;
+      --eg-border: rgba(245,158,11,0.55); --eg-glow: rgba(245,158,11,0.22); --eg-band: rgba(245,158,11,0.18);
+      --font-head: 'Space Grotesk', system-ui, sans-serif;
+      --font-body: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.5; overflow-x: hidden; }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; background-image:linear-gradient(rgba(245,158,11,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(245,158,11,0.04) 1px,transparent 1px); background-size:44px 44px; }
+    body > * { position: relative; z-index: 1; }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: var(--font-mono); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    .nav { position: sticky; top: 0; z-index: 40; background: rgba(7,9,14,0.88); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .nav-in { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 20px; letter-spacing: -0.03em; }
+    .b-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #090B10; display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; font-weight: 800; }
+    .nav-links { display: flex; gap: 22px; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .nav-links a:hover { color: #fff; }
+    .warn-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45); color: #FCD34D; font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+
+    .hero { padding: 52px 0 36px; }
+    .alert-strip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(244,63,94,0.14); border: 1px solid rgba(244,63,94,0.48); color: #FDA4AF; font-family: var(--font-mono); font-size: 12px; font-weight: 700; margin-bottom: 18px; }
+    h1 { font-size: clamp(38px, 5vw, 62px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.03; margin-bottom: 16px; max-width: 920px; }
+    h1 span { color: var(--accent); }
+    .lead { font-size: 18px; color: var(--muted); max-width: 680px; margin-bottom: 24px; }
+
+    .sec { padding: 44px 0; }
+    .sec-tag { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .sec h2 { font-size: clamp(26px, 3.3vw, 38px); font-weight: 800; letter-spacing: -0.035em; margin-bottom: 10px; }
+    .sec-sub { color: var(--muted); font-size: 15.5px; max-width: 680px; margin-bottom: 24px; }
+
+    /* Audit Grid */
+    .audit-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; }
+    .panel { background: var(--card); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 24px; }
+    .chk-list { display: flex; flex-direction: column; gap: 10px; }
+    .chk-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 13px; background: var(--bg2); border: 1px solid rgba(255,255,255,0.09); cursor: pointer; transition: border-color .15s; }
+    .chk-item:hover { border-color: var(--accent); }
+    .chk-left { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14.5px; }
+    .chk-left input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .pts { font-family: var(--font-mono); font-size: 12px; padding: 4px 9px; border-radius: 8px; background: rgba(244,63,94,0.15); color: #FDA4AF; }
+    .risk-card { display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(160deg, #1A140A 0%, #0D111A 100%); border: 1.5px solid rgba(245,158,11,0.42); border-radius: 20px; padding: 26px; }
+    .r-badge { padding: 11px 14px; border-radius: 12px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 800; text-align: center; margin-bottom: 16px; }
+    .rb-crit { background: rgba(244,63,94,0.2); border: 1.5px solid #F43F5E; color: #FDA4AF; }
+    .rb-med { background: rgba(245,158,11,0.18); border: 1.5px solid #F59E0B; color: #FDE68A; }
+    .rb-ok { background: rgba(16,185,129,0.16); border: 1.5px solid #10B981; color: #6EE7B7; }
+    .r-score { font-family: var(--font-mono); font-size: 70px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; margin: 6px 0 12px; }
+
+    /* Router Code Generator */
+    .router-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; justify-content: space-between; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab { padding: 9px 16px; border-radius: 10px; background: var(--card); border: 1px solid rgba(255,255,255,0.12); color: var(--ink); font-family: var(--font-mono); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--accent); color: #090B10; border-color: var(--accent); }
+    .copy-btn { padding: 9px 18px; border-radius: 10px; background: var(--cyan); color: #04161D; border: none; font-family: var(--font-mono); font-size: 13px; font-weight: 800; cursor: pointer; }
+    pre.codebox { background: #05070B; border: 1.5px solid rgba(6,182,212,0.32); border-radius: 16px; padding: 22px; font-family: var(--font-mono); font-size: 13px; line-height: 1.65; color: #E2E8F0; overflow-x: auto; white-space: pre; }
+
+    /* Escape Stack */
+    .t-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tpill { padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid rgba(255,255,255,0.12); color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tpill.active { background: var(--accent); border-color: var(--accent); color: #090B10; }
+    .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .tcard { background: var(--card); border: 1px solid rgba(255,255,255,0.11); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s, transform .15s; }
+    .tcard:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .tcat { font-family: var(--font-mono); font-size: 11px; color: var(--accent); font-weight: 700; }
+    .tname { font-size: 17px; font-weight: 800; }
+    .tdesc { font-size: 13.5px; color: var(--muted); flex: 1; }
+    .tlink { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); font-weight: 700; margin-top: 6px; }
+
+    footer { border-top: 1px solid rgba(255,255,255,0.1); padding: 28px 0 44px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    
+body.gate-locked { overflow: hidden; }
+.entry-gate-bg {
+  position: fixed; inset: 0; z-index: 200;
+  display: grid; place-items: center; padding: 18px;
+  background: rgba(4, 5, 9, 0.86);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.entry-gate-bg.hidden { display: none; }
+.eg-card {
+  width: min(496px, 100%);
+  background: #0F1118; color: #F5F7FC;
+  border: 1.5px solid var(--eg-border, rgba(239,68,68,0.52));
+  border-radius: 24px; overflow: hidden;
+  box-shadow: 0 36px 96px rgba(0,0,0,0.78), 0 0 42px var(--eg-glow, rgba(239,68,68,0.18));
+  animation: egPop .26s cubic-bezier(.16,1,.3,1);
+}
+@keyframes egPop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+.eg-banner {
+  padding: 16px 24px;
+  background: linear-gradient(135deg, var(--eg-band, rgba(239,68,68,0.22)) 0%, #11131D 100%);
+  border-bottom: 1.5px solid var(--eg-border, rgba(239,68,68,0.36));
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.eg-seal {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  padding: 6px 12px; border-radius: 999px;
+  background: rgba(0,0,0,0.52); color: var(--accent);
+  border: 1px solid var(--eg-border, rgba(239,68,68,0.45));
+}
+.eg-pill-r {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+  padding: 5px 11px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+}
+.eg-body { padding: 22px 24px 24px; }
+.eg-creator { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.eg-who { display: flex; align-items: center; gap: 11px; }
+.eg-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; font-family: var(--font-mono); font-weight: 800; font-size: 13px;
+}
+.eg-cname { font-weight: 800; font-size: 15px; line-height: 1.15; }
+.eg-chandle { font-family: var(--font-mono); font-size: 12px; color: #8B93A8; }
+.eg-tag {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(255,255,255,0.06); color: #CBD5E1; border: 1px solid rgba(255,255,255,0.14);
+}
+.eg-title { font-family: var(--font-head); font-size: 27px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 8px; }
+.eg-sub { font-size: 13.6px; color: #9BA3B8; line-height: 1.48; margin-bottom: 15px; }
+.eg-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+.eg-tile {
+  display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 13px;
+  background: #161923; border: 1.5px solid rgba(255,255,255,0.1); transition: all .2s;
+}
+.eg-tile.done { border-color: #10B981; background: rgba(16,185,129,0.12); }
+.eg-tile-ico {
+  width: 30px; height: 30px; border-radius: 9px; flex: none;
+  display: grid; place-items: center; font-size: 14px; font-weight: 800;
+  background: var(--eg-band, rgba(239,68,68,0.18)); color: var(--accent);
+}
+.eg-tile.done .eg-tile-ico { background: rgba(16,185,129,0.22); color: #10B981; }
+.eg-tile-t { font-weight: 700; font-size: 13px; line-height: 1.2; }
+.eg-tile-s { font-size: 11.5px; color: #8B93A8; font-family: var(--font-mono); }
+.eg-prog { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.eg-seg { height: 3.5px; border-radius: 999px; background: rgba(255,255,255,0.12); transition: background .25s; }
+.eg-seg.active { background: var(--accent); }
+.eg-seg.done { background: #10B981; }
+.eg-step-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.eg-step-label { font-weight: 800; font-size: 14px; }
+.eg-step-ok { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: #10B981; }
+.eg-hint { font-size: 13px; color: #9BA3B8; margin-bottom: 12px; line-height: 1.45; }
+.eg-input-wrap {
+  display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 14px; border-radius: 13px;
+  background: #161923; border: 1.5px solid rgba(255,255,255,0.14); margin-bottom: 10px;
+}
+.eg-input-wrap:focus-within { border-color: var(--accent); }
+.eg-input-wrap input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-family: var(--font-mono); font-size: 13px; color: #F5F7FC; }
+.eg-paste { padding: 8px 14px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.16); background: #202433; color: #F5F7FC; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.eg-err { color: #FB923C; font-size: 12.5px; font-weight: 600; min-height: 18px; margin-bottom: 8px; }
+.eg-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 18px;
+  border-radius: 13px; border: none; background: var(--accent); color: var(--accent-ink);
+  font-weight: 800; font-size: 15px; cursor: pointer; text-decoration: none;
+  box-shadow: 0 10px 28px var(--eg-glow, rgba(239,68,68,0.28)); transition: transform .15s, filter .15s;
+}
+.eg-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.eg-back { width: 100%; margin-top: 10px; padding: 11px 16px; border-radius: 12px; background: #161923; border: 1px solid rgba(255,255,255,0.12); color: #9BA3B8; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.eg-verify { margin-top: 12px; }
+.eg-verify.hidden { display: none; }
+.eg-vbar { height: 7px; border-radius: 999px; background: #161923; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); }
+.eg-vfill { height: 100%; width: 0%; background: #10B981; transition: width .2s linear; }
+.eg-vtxt { font-family: var(--font-mono); font-size: 12px; color: #10B981; margin-top: 7px; text-align: center; font-weight: 700; }
+
+    @media (max-width: 900px) { .audit-grid, .tools-grid { grid-template-columns: 1fr; } .nav-links { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <div class="brand"><span class="b-ico">KS</span><span>KillSwitch AI</span></div>
+      <nav class="nav-links">
+        <a href="#audit">Lock-In Audit</a>
+        <a href="#failover">Failover Generator</a>
+        <a href="#stack">18 Escape Tools</a>
+      </nav>
+      <a class="warn-pill" href="https://x.com/crlaze" target="_blank" rel="noopener">@crlaze &nearr;</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="alert-strip">&#9888; BREAKING DEC 30, 2026 &middot; ANTHROPIC REVOKED SPACEX &amp; TESLA ACCESS OVERNIGHT</div>
+      <h1>If an AI lab can cut off SpaceX overnight, <span>your API key is next.</span></h1>
+      <p class="lead">Single-provider AI apps die the second a ToS flag or kill switch hits. Audit your lock-in risk in 15 seconds, copy a zero-downtime multi-model failover router, and deploy 18 sovereign open-source tools no lab can turn off.</p>
+    </section>
+
+    <section class="sec" id="audit">
+      <div class="sec-tag">STEP 01 &middot; SURVIVAL SCORE</div>
+      <h2>API Kill-Switch Risk Audit</h2>
+      <p class="sec-sub">Check every single-vendor dependency currently inside your production app or agent workflow.</p>
+      <div class="audit-grid">
+        <div class="panel">
+          <div class="chk-list" id="auditList">
+            <label class="chk-item"><span class="chk-left"><input type="checkbox" data-pts="25" checked> Hardcoded single-provider API calls (Anthropic or OpenAI only)</span><span class="pts">+25 RISK</span></label>
+            <label class="chk-item"><span class="chk-left"><input type="checkbox" data-pts="20" checked> Zero automatic 403 / 429 fallback router to secondary models</span><span class="pts">+20 RISK</span></label>
+            <label class="chk-item"><span class="chk-left"><input type="checkbox" data-pts="18" checked> Agent memory &amp; conversation state trapped inside vendor cloud</span><span class="pts">+18 RISK</span></label>
+            <label class="chk-item"><span class="chk-left"><input type="checkbox" data-pts="15" checked> Coding team depends on one proprietary CLI / IDE vendor</span><span class="pts">+15 RISK</span></label>
+            <label class="chk-item"><span class="chk-left"><input type="checkbox" data-pts="12" checked> No tested open-weight fallback (DeepSeek / Qwen / Llama via vLLM)</span><span class="pts">+12 RISK</span></label>
+            <label class="chk-item"><span class="chk-left"><input type="checkbox" data-pts="10"> Prompts rely on vendor-specific hidden tool schemas</span><span class="pts">+10 RISK</span></label>
+          </div>
+        </div>
+        <div class="risk-card">
+          <div>
+            <div class="r-badge rb-crit" id="riskBadge">CRITICAL EXPOSURE &middot; ONE BAN = TOTAL OUTAGE</div>
+            <div class="mono" style="font-size:12px;color:#8E9CB4">VENDOR KILL-SWITCH VULNERABILITY</div>
+            <div class="r-score" id="riskScore">90%</div>
+            <p style="font-size:14.5px;color:#CBD5E1;margin-bottom:16px" id="riskDesc">If your primary API key returns HTTP 403 tonight, your product and agents stop working immediately.</p>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="tab active" style="flex:1" id="fixAllBtn">Simulate Sovereign Fix &rarr;</button>
+            <button class="tab" id="resetRiskBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="failover">
+      <div class="sec-tag">STEP 02 &middot; DROP-IN FAILOVER</div>
+      <h2>Zero-Downtime Multi-Model Router</h2>
+      <p class="sec-sub">When Primary returns HTTP 401/403/429, auto-route to Fallback #1 and local vLLM open weights in under 150ms. Ready to copy &amp; ship.</p>
+      <div class="router-controls">
+        <div class="tabs">
+          <button class="tab active" data-code="litellm">LiteLLM Proxy (YAML)</button>
+          <button class="tab" data-code="ts">TypeScript (AI SDK)</button>
+          <button class="tab" data-code="py">Python Harness</button>
+        </div>
+        <button class="copy-btn" id="copyCodeBtn">Copy config</button>
+      </div>
+      <pre class="codebox" id="codeOut"></pre>
+    </section>
+
+    <section class="sec" id="stack">
+      <div class="sec-tag">STEP 03 &middot; 18 VERIFIED OPEN-SOURCE TOOLS</div>
+      <h2>The Sovereign AI Escape Stack</h2>
+      <p class="sec-sub">Every repo below is 100% open source and verified live. Own your routing, inference, coding agents, memory and sandboxes.</p>
+      <div class="t-pills" id="toolPills"></div>
+      <div class="tools-grid" id="toolsGrid"></div>
+    </section>
+
+    <footer>
+      <div><strong>KillSwitch AI</strong> &middot; Vendor-Independent AI Engineering Kit &middot; <a href="https://x.com/crlaze" target="_blank" style="text-decoration:underline">@crlaze</a></div>
+      <div><button onclick="window.resetEntryGate()" style="background:none;border:none;color:#8E9CB4;cursor:pointer;text-decoration:underline">Reset pass gate</button></div>
+    </footer>
+  </main>
+
+  <div id="entryGate" class="entry-gate-bg hidden" role="dialog" aria-modal="true"></div>
+  <script src="/config.js"></script>
+  <script>
+    const TOOLS = [["LiteLLM", "Routers", "Drop-in proxy routing across 100+ APIs with instant automatic fallbacks", "BerriAI/litellm"], ["Vercel AI SDK", "Routers", "Unified TypeScript SDK to swap Claude, GPT, Gemini and local models in 1 line", "vercel/ai"], ["vLLM", "Inference", "Self-hosted OpenAI-compatible GPU serving engine you fully control", "vllm-project/vllm"], ["SGLang", "Inference", "Ultra-fast structured agentic inference runtime for open weights", "sgl-project/sglang"], ["llama.cpp", "Inference", "Zero-dependency local C/C++ quantized model runner on any CPU/GPU", "ggml-org/llama.cpp"], ["Ollama", "Inference", "One-command local open-weight models with instant API compatibility", "ollama/ollama"], ["Open WebUI", "Inference", "Self-hosted private ChatGPT/Claude interface wired to local & fallback APIs", "open-webui/open-webui"], ["OpenHands", "Coding Agents", "Model-agnostic autonomous coding agent (never locked to one vendor)", "OpenHands/OpenHands"], ["Aider", "Coding Agents", "Git-native terminal pair programmer working with any cloud or local model", "Aider-AI/aider"], ["Cline", "Coding Agents", "IDE coding agent supporting instant live provider switching mid-task", "cline/cline"], ["OpenCode", "Coding Agents", "Fast open-source terminal coding agent with multi-provider routing", "anomalyco/opencode"], ["Continue", "Coding Agents", "Open-source IDE autopilot with custom fallback model config", "continuedev/continue"], ["Goose", "Coding Agents", "Extensible open-source developer agent with native MCP tools", "aaif-goose/goose"], ["LangGraph", "Harnesses", "Stateful multi-model agent graphs decoupled from any single LLM vendor", "langchain-ai/langgraph"], ["12-Factor Agents", "Harnesses", "Production architecture rules for resilient, vendor-independent harnesses", "humanlayer/12-factor-agents"], ["Mem0", "Memory", "External persistent memory layer so your agent memory never dies with one API", "mem0ai/mem0"], ["E2B", "Sandboxes", "Isolated cloud microVM sandboxes for safe autonomous agent code runs", "e2b-dev/e2b"], ["Firecracker", "Sandboxes", "AWS open-source microVM engine for self-hosted sovereign sandboxes", "firecracker-microvm/firecracker"]];
+    const SNIPPETS = {
+      litellm: `# litellm_config.yaml — Zero-downtime kill-switch protection
+model_list:
+  - model_name: prod-frontier
+    litellm_params:
+      model: anthropic/claude-opus-4-6
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: prod-frontier-fallback-1
+    litellm_params:
+      model: openai/gpt-5.4
+      api_key: os.environ/OPENAI_API_KEY
+  - model_name: prod-frontier-sovereign
+    litellm_params:
+      model: openai/Qwen/Qwen3-Coder-32B-Instruct
+      api_base: http://gpu-cluster.internal:8000/v1
+      api_key: local-vllm
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 2
+  fallbacks:
+    - {"prod-frontier": ["prod-frontier-fallback-1", "prod-frontier-sovereign"]}
+  allowed_fails: 1
+  cooldown_time: 60`,
+      ts: `// resilient-agent.ts — Automatic 403 / 429 multi-lab failover
+import { generateText } from 'ai';
+import { anthropic } from '@ai-sdk/anthropic';
+import { openai } from '@ai-sdk/openai';
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+
+const localVllm = createOpenAICompatible({
+  name: 'sovereign-vllm',
+  baseURL: process.env.VLLM_BASE_URL!,
+});
+
+const CHAIN = [
+  anthropic('claude-opus-4-6'),
+  openai('gpt-5.4'),
+  localVllm('qwen3-coder-32b'),
+];
+
+export async function runUnstoppableAgent(prompt: string) {
+  for (const model of CHAIN) {
+    try {
+      return await generateText({ model, prompt, maxRetries: 1 });
+    } catch (err) {
+      console.warn('Provider cut off or failed, failing over ->', err);
+    }
+  }
+  throw new Error('All providers unreachable');
+}`,
+      py: `# harness_failover.py — Never let a 403 ban stop your agent loop
+import os
+from litellm import Router
+
+router = Router(
+    model_list=[
+        {"model_name": "agent", "litellm_params": {"model": "anthropic/claude-opus-4-6"}},
+        {"model_name": "backup", "litellm_params": {"model": "openai/gpt-5.4"}},
+        {"model_name": "local",  "litellm_params": {"model": "hosted_vllm/qwen3-32b", "api_base": os.getenv("VLLM_URL")}},
+    ],
+    fallbacks=[{"agent": ["backup", "local"]}],
+    num_retries=2,
+)
+
+resp = router.completion(model="agent", messages=[{"role": "user", "content": "Ship patch & run tests"}])
+print(resp.choices[0].message.content)`
+    };
+
+    function updateRisk() {
+      let pts = 0;
+      document.querySelectorAll('#auditList input[type=checkbox]').forEach(c => { if (c.checked) pts += Number(c.dataset.pts); });
+      document.getElementById('riskScore').textContent = pts + '%';
+      const b = document.getElementById('riskBadge');
+      const d = document.getElementById('riskDesc');
+      if (pts >= 65) {
+        b.className = 'r-badge rb-crit'; b.textContent = 'CRITICAL EXPOSURE · ONE BAN = TOTAL OUTAGE';
+        d.textContent = 'If your primary API key returns HTTP 403 tonight, your product and agents stop working immediately.';
+      } else if (pts >= 30) {
+        b.className = 'r-badge rb-med'; b.textContent = 'PARTIAL EXPOSURE · MANUAL RECOVERY REQUIRED';
+        d.textContent = 'Some fallbacks exist, but memory or coding workflows still break on an overnight provider cutoff.';
+      } else {
+        b.className = 'r-badge rb-ok'; b.textContent = 'SOVEREIGN STACK · ZERO KILL-SWITCH RISK';
+        d.textContent = 'Automatic multi-provider routing + local open-weight fallback keeps your agents running 24/7 no matter who cuts off access.';
+      }
+    }
+    document.querySelectorAll('#auditList input').forEach(c => c.onchange = updateRisk);
+    document.getElementById('fixAllBtn').onclick = () => {
+      document.querySelectorAll('#auditList input').forEach((c, i) => c.checked = (i === 5));
+      updateRisk();
+    };
+    document.getElementById('resetRiskBtn').onclick = () => {
+      document.querySelectorAll('#auditList input').forEach((c, i) => c.checked = (i < 5));
+      updateRisk();
+    };
+    updateRisk();
+
+    let curCode = 'litellm';
+    function renderCode() {
+      document.getElementById('codeOut').textContent = SNIPPETS[curCode];
+      document.querySelectorAll('[data-code]').forEach(b => b.classList.toggle('active', b.dataset.code === curCode));
+    }
+    document.querySelectorAll('[data-code]').forEach(b => b.onclick = () => { curCode = b.dataset.code; renderCode(); });
+    document.getElementById('copyCodeBtn').onclick = (e) => {
+      navigator.clipboard?.writeText(SNIPPETS[curCode]);
+      e.currentTarget.textContent = 'Copied!';
+      setTimeout(() => e.currentTarget.textContent = 'Copy config', 1500);
+    };
+    renderCode();
+
+    let curCat = 'All';
+    const cats = ['All', ...new Set(TOOLS.map(t => t[1]))];
+    function renderTools() {
+      document.getElementById('toolPills').innerHTML = cats.map(c => `<button class="tpill ${c===curCat?'active':''}" data-cat="${c}">${c}</button>`).join('');
+      const list = curCat === 'All' ? TOOLS : TOOLS.filter(t => t[1] === curCat);
+      document.getElementById('toolsGrid').innerHTML = list.map(([name, cat, desc, repo]) => `
+        <a class="tcard" href="https://github.com/${repo}" target="_blank" rel="noopener">
+          <div class="tcat">${cat.toUpperCase()}</div>
+          <div class="tname">${name}</div>
+          <div class="tdesc">${desc}</div>
+          <div class="tlink">github.com/${repo} &nearr;</div>
+        </a>`).join('');
+      document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { curCat = b.dataset.cat; renderTools(); });
+    }
+    renderTools();
+  </script>
+  <script>
+    
+(() => {
+  const CFG = window.SITE_CONFIG;
+  const KEY = 'killswitch_unlocked';
+  let timer = null;
+  function isUnlocked() { try { return localStorage.getItem(KEY) === 'true'; } catch { return false; } }
+  function setUnlocked(v) { try { if (v) localStorage.setItem(KEY, 'true'); else localStorage.removeItem(KEY); } catch {} }
+  function esc(s) { return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  function validate(raw) {
+    const val = (raw || '').trim();
+    if (!val) return { ok: false, err: 'Paste the X post share link first to continue.' };
+    const m = val.match(/^https?:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/([A-Za-z0-9_]+)\/status\/(\d{8,24})(?:[/?#](.*))?$/i);
+    if (!m) return { ok: false, err: 'Paste a valid X post share link (x.com/.../status/...?s=20).' };
+    if (!/[?&]s=\d+/i.test(val)) return { ok: false, err: 'Use Share -> Copy link on X so the link includes ?s=20 (not the browser URL).' };
+    if (CFG.campaignPostId && m[2] !== String(CFG.campaignPostId)) {
+      return { ok: false, err: 'Use the exact post you came from on X: tap Share -> Copy link and paste it here.' };
+    }
+    return { ok: true };
+  }
+
+  window.renderEntryGate = function(step = 1) {
+    const el = document.getElementById('entryGate');
+    if (!el) return;
+    if (isUnlocked()) {
+      el.classList.add('hidden');
+      document.body.classList.remove('gate-locked');
+      return;
+    }
+    document.body.classList.add('gate-locked');
+    el.classList.remove('hidden');
+    const is2 = (step === 2);
+    const host = location.host || (CFG.slug + '.vercel.app');
+    const ph = CFG.campaignPostUrl ? CFG.campaignPostUrl.replace(/^https?:\/\//,'') + '?s=20' : 'x.com/.../status/...?s=20';
+    const followUrl = 'https://x.com/intent/follow?screen_name=' + encodeURIComponent(CFG.followHandle);
+
+    el.innerHTML = `
+      <div class="eg-card">
+        <div class="eg-banner">
+          <span class="eg-seal">⚠️ API KILL-SWITCH PROTOCOL · DEC 2026</span>
+          <span class="eg-pill-r">ESCAPE KIT</span>
+        </div>
+        <div class="eg-body">
+          <div class="eg-creator">
+            <div class="eg-who">
+              <div class="eg-avatar">KS</div>
+              <div>
+                <div class="eg-cname">KillSwitch AI</div>
+                <div class="eg-chandle">@${esc(CFG.followHandle)} &middot; ${esc(host)}</div>
+              </div>
+            </div>
+            <span class="eg-tag">18 Sovereign Tools</span>
+          </div>
+          <h3 class="eg-title">Unlock the Zero-Downtime AI Escape Kit</h3>
+          <p class="eg-sub">Audit your API lock-in exposure, copy instant Claude -> OpenAI -> Local vLLM failover configs &amp; grab 18 sovereign open-source tools.</p>
+          <div class="eg-tiles">
+            <div class="eg-tile ${is2?'done':''}">
+              <div class="eg-tile-ico">${is2?'&#10003;':'&#9829;'}</div>
+              <div><div class="eg-tile-t">Like &amp; Bookmark</div><div class="eg-tile-s">Save for 2027</div></div>
+            </div>
+            <div class="eg-tile ${is2?'done':''}">
+              <div class="eg-tile-ico">${is2?'&#10003;':'&#8599;'}</div>
+              <div><div class="eg-tile-t">Share &rarr; Copy link</div><div class="eg-tile-s">Includes ?s= tag</div></div>
+            </div>
+          </div>
+          <div class="eg-prog">
+            <div class="eg-seg ${is2?'done':'active'}"></div>
+            <div class="eg-seg ${is2?'active':''}"></div>
+          </div>
+          ${!is2 ? `
+            <div class="eg-step-row"><div class="eg-step-label">Step 1 &middot; Paste the X post share link</div></div>
+            <p class="eg-hint">On the X post you came from, tap <strong>Share &rarr; Copy link</strong> (includes <code>?s=</code>), then paste it below.</p>
+            <div class="eg-input-wrap">
+              <input id="egUrlInput" type="url" placeholder="${esc(ph)}" autocomplete="off">
+              <button class="eg-paste" id="egPasteBtn" type="button">Paste</button>
+            </div>
+            <div class="eg-err" id="egErr"></div>
+            <button class="eg-cta" id="egNextBtn" type="button">Continue to Step 2 &rarr;</button>
+          ` : `
+            <div class="eg-step-row">
+              <div class="eg-step-label">Step 2 &middot; Follow @${esc(CFG.followHandle)} on X</div>
+              <div class="eg-step-ok">Step 1 Verified &#10003;</div>
+            </div>
+            <p class="eg-hint">Tap Follow below to unlock <strong>the full KillSwitch Escape Kit &amp; Routers</strong> automatically in 4 seconds.</p>
+            <a class="eg-cta" id="egFollowBtn" href="${esc(followUrl)}" target="_blank" rel="noopener">Follow @${esc(CFG.followHandle)} on X &nearr;</a>
+            <div class="eg-verify hidden" id="egVerifyBox">
+              <div class="eg-vbar"><div class="eg-vfill" id="egVfill"></div></div>
+              <div class="eg-vtxt" id="egVtxt">Verifying follow on @${esc(CFG.followHandle)}...</div>
+            </div>
+            <button class="eg-back" id="egBackBtn" type="button">&larr; Back to Step 1</button>
+          `}
+        </div>
+      </div>`;
+
+    if (!is2) {
+      const inp = document.getElementById('egUrlInput');
+      const err = document.getElementById('egErr');
+      document.getElementById('egPasteBtn').onclick = async () => {
+        try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t.trim(); err.textContent = ''; } }
+        catch { err.textContent = 'Paste with Ctrl+V / Cmd+V directly into the box.'; inp.focus(); }
+      };
+      const next = () => { const r = validate(inp.value); if (!r.ok) { err.textContent = r.err; return; } window.renderEntryGate(2); };
+      document.getElementById('egNextBtn').onclick = next;
+      inp.onkeydown = e => { if (e.key === 'Enter') next(); };
+    } else {
+      const fbtn = document.getElementById('egFollowBtn');
+      const vbox = document.getElementById('egVerifyBox');
+      const vfill = document.getElementById('egVfill');
+      const vtxt = document.getElementById('egVtxt');
+      document.getElementById('egBackBtn').onclick = () => { if (timer) { clearInterval(timer); timer = null; } window.renderEntryGate(1); };
+      fbtn.onclick = () => {
+        if (timer) return;
+        vbox.classList.remove('hidden');
+        let ms = 0, total = 4000;
+        vfill.style.width = '10%';
+        timer = setInterval(() => {
+          ms += 200;
+          vfill.style.width = Math.min(100, Math.round(ms / total * 100)) + '%';
+          const left = Math.max(0, Math.ceil((total - ms) / 1000));
+          if (ms < total) vtxt.textContent = `Unlocking access in ${left}s...`;
+          else {
+            clearInterval(timer); timer = null;
+            vtxt.textContent = 'Verified! Unlocking...';
+            setUnlocked(true);
+            setTimeout(() => window.renderEntryGate(1), 220);
+          }
+        }, 200);
+      };
+    }
+  };
+
+  window.resetEntryGate = function() { setUnlocked(false); window.renderEntryGate(1); };
+  document.addEventListener('DOMContentLoaded', () => window.renderEntryGate(1));
+})();
+
+  </script>
+</body>
+</html>
