@@ -376,6 +376,7 @@
       </footer>
 
       <dialog id="appModal"><div class="modal-card" id="modalBody"></div></dialog>
+      <div id="entryGate" class="entry-gate-bg hidden" role="dialog" aria-modal="true" aria-labelledby="egTitle"></div>
     `;
   }
 
@@ -496,91 +497,173 @@
     if (!modal().open) modal().showModal();
   }
 
-  function validatePostLink(raw) {
+  function validateShareLink(raw) {
     const val = (raw || '').trim();
-    if (!val) return false;
-    const m = val.match(/^https?:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/(\d{8,24})/i);
-    if (!m) return false;
-    if (CFG.campaignPostId) {
-      return m[1] === String(CFG.campaignPostId);
+    if (!val) return { ok: false, err: 'Paste the X post link first to continue.' };
+    const m = val.match(/^https?:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/([A-Za-z0-9_]+)\/status\/(\d{8,24})(?:[/?#](.*))?$/i);
+    if (!m) {
+      return { ok: false, err: 'Paste a valid X post share link (x.com/.../status/...?s=20).' };
     }
-    return true;
+    const postId = m[2];
+    const hasShareParam = /[?&]s=\d+/i.test(val);
+    if (!hasShareParam) {
+      return { ok: false, err: 'Use Share -> Copy link on X so the link includes ?s=20 (not the browser URL).' };
+    }
+    if (CFG.campaignPostId && postId !== String(CFG.campaignPostId)) {
+      return { ok: false, err: 'Use the exact post you came from on X: tap Share -> Copy link and paste it here.' };
+    }
+    return { ok: true };
   }
 
-  function openGateStep1() {
-    const postHref = CFG.campaignPostUrl || CFG.followUrl;
-    const ph = CFG.campaignPostUrl ? CFG.campaignPostUrl.replace(/^https?:\/\//, '') : 'x.com/.../status/...';
-    openModal(`
-      <span class="modal-step">${esc(CFG.short)} / 01 OF 02</span>
-      <h2>Paste the post link</h2>
-      <p class="modal-desc">On the original post on X, tap <strong>Share &rarr; Copy link</strong>, then paste it below to continue.</p>
-      <label class="mono" style="font-size:12px;font-weight:700;display:block">Post on X</label>
-      <div class="input-row">
-        <input id="postLinkInput" type="url" placeholder="${esc(ph)}" autocomplete="off">
-        <button class="btn ghost sm" id="pasteBtn" type="button">Paste</button>
-      </div>
-      <div class="err-msg" id="gateErr"></div>
-      <button class="btn full-btn" id="step1NextBtn">Continue &rarr;</button>
-      <a class="sub-link" href="${esc(postHref)}" target="_blank" rel="noopener">Open original post &nearr;</a>
-    `);
-    const inp = document.getElementById('postLinkInput');
-    const err = document.getElementById('gateErr');
-    document.getElementById('pasteBtn').onclick = async () => {
-      try {
-        const txt = await navigator.clipboard.readText();
-        if (txt) { inp.value = txt.trim(); err.textContent = ''; }
-      } catch {
-        err.textContent = 'Paste with Ctrl+V / Cmd+V directly into the box.';
-        inp.focus();
-      }
-    };
-    const submit = () => {
-      if (!validatePostLink(inp.value)) {
-        err.textContent = CFG.campaignPostId
-          ? 'Use the original campaign post link. Choose Share -> Copy link on X and try again.'
-          : 'Paste a valid X post link (x.com/.../status/...) to continue.';
-        return;
-      }
-      openGateStep2();
-    };
-    document.getElementById('step1NextBtn').onclick = submit;
-    inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
-  }
+  let verifyTimer = null;
 
-  function openGateStep2() {
-    state.visitedFollow = false;
-    openModal(`
-      <span class="modal-step">${esc(CFG.short)} / 02 OF 02</span>
-      <h2>Follow on X</h2>
-      <p class="modal-desc">Follow <strong>@${esc(CFG.followHandle)}</strong> on X, then return here and confirm to unlock all ${OFFERS.length} official links.</p>
-      <div class="handle-box">
-        <span>&#10003;&nbsp; @${esc(CFG.followHandle)}</span>
-        <span class="mono" style="font-size:12px;color:var(--muted)">x.com/${esc(CFG.followHandle)}</span>
+  function renderEntryGate(step) {
+    const gate = document.getElementById('entryGate');
+    if (!gate) return;
+    if (state.unlocked) {
+      gate.classList.add('hidden');
+      document.body.classList.remove('gate-locked');
+      return;
+    }
+    document.body.classList.add('gate-locked');
+    gate.classList.remove('hidden');
+
+    const isStep2 = (step === 2);
+    const domainDisplay = location.host || (CFG.slug + '.vercel.app');
+    const postPlaceholder = CFG.campaignPostUrl
+      ? CFG.campaignPostUrl.replace(/^https?:\/\//, '') + (CFG.campaignPostUrl.includes('?s=') ? '' : '?s=20')
+      : 'x.com/.../status/...?s=20';
+    const intentFollowUrl = `https://x.com/intent/follow?screen_name=${encodeURIComponent(CFG.followHandle)}`;
+
+    gate.innerHTML = `
+      <div class="eg-card">
+        <div class="eg-banner">
+          <span class="eg-seal">$0 &nbsp;${esc(CFG.short)} PASS &middot; ${OFFERS.length} OFFERS</span>
+          <span class="eg-pill-right">DEC 2026</span>
+        </div>
+        <div class="eg-body">
+          <div class="eg-creator">
+            <div class="eg-who">
+              <div class="eg-avatar">$0</div>
+              <div>
+                <div class="eg-cname">${esc(CFG.brand)}</div>
+                <div class="eg-chandle">@${esc(CFG.followHandle)} &middot; ${esc(domainDisplay)}</div>
+              </div>
+            </div>
+            <span class="eg-tag">166 Free Plans</span>
+          </div>
+
+          <h3 class="eg-title" id="egTitle">Unlock ${OFFERS.length} Free AI Subscriptions</h3>
+          <p class="eg-sub">Instant access to Claude Ultra (6 mo $0), ChatGPT Pro (6 mo $0), Google AI Pro (12 mo $0), OpenAI Codex ($100), starter kits &amp; savings receipt.</p>
+
+          <div class="eg-tiles">
+            <div class="eg-tile ${isStep2?'done':''}">
+              <div class="eg-tile-ico">${isStep2?'&#10003;':'&#9829;'}</div>
+              <div>
+                <div class="eg-tile-t">Like &amp; Bookmark</div>
+                <div class="eg-tile-s">Save for 2027</div>
+              </div>
+            </div>
+            <div class="eg-tile ${isStep2?'done':''}">
+              <div class="eg-tile-ico">${isStep2?'&#10003;':'&#8599;'}</div>
+              <div>
+                <div class="eg-tile-t">Share &rarr; Copy link</div>
+                <div class="eg-tile-s">Includes ?s= tag</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="eg-prog">
+            <div class="eg-seg ${isStep2?'done':'active'}"></div>
+            <div class="eg-seg ${isStep2?'active':''}"></div>
+          </div>
+
+          ${!isStep2 ? `
+            <div class="eg-step-row">
+              <div class="eg-step-label">Step 1 &middot; Paste the X post share link</div>
+            </div>
+            <p class="eg-hint">On the X post you came from, tap <strong>Share &rarr; Copy link</strong> (includes <code>?s=</code>), then paste it below.</p>
+            <div class="eg-input-wrap">
+              <input id="egUrlInput" type="url" placeholder="${esc(postPlaceholder)}" autocomplete="off">
+              <button class="eg-paste" id="egPasteBtn" type="button">Paste</button>
+            </div>
+            <div class="eg-err" id="egErr"></div>
+            <button class="eg-cta" id="egNextBtn" type="button">Continue to Step 2 &rarr;</button>
+          ` : `
+            <div class="eg-step-row">
+              <div class="eg-step-label">Step 2 &middot; Follow @${esc(CFG.followHandle)} on X</div>
+              <div class="eg-step-ok">Step 1 Verified &#10003;</div>
+            </div>
+            <p class="eg-hint">Tap Follow below to unlock all <strong>${OFFERS.length} Free AI Subscriptions &amp; Credits</strong> automatically in 4 seconds.</p>
+            <a class="eg-cta" id="egFollowBtn" href="${esc(intentFollowUrl)}" target="_blank" rel="noopener">Follow @${esc(CFG.followHandle)} on X &nearr;</a>
+            <div class="eg-verify hidden" id="egVerifyBox">
+              <div class="eg-vbar"><div class="eg-vfill" id="egVfill"></div></div>
+              <div class="eg-vtxt" id="egVtxt">Verifying follow on @${esc(CFG.followHandle)}...</div>
+            </div>
+            <button class="eg-back" id="egBackBtn" type="button">&larr; Back to Step 1</button>
+          `}
+        </div>
       </div>
-      <div class="modal-stack">
-        <a class="btn full-btn" id="visitFollowBtn" href="${esc(CFG.followUrl)}" target="_blank" rel="noopener">Visit @${esc(CFG.followHandle)} on X &nearr;</a>
-        <button class="btn ghost full-btn" id="confirmFollowBtn" disabled>I follow @${esc(CFG.followHandle)} &#128274;</button>
-      </div>
-      <button class="sub-link" style="background:none;border:none;width:100%" id="backStep1Btn">&larr; Change post link</button>
-    `);
-    const visit = document.getElementById('visitFollowBtn');
-    const confirmBtn = document.getElementById('confirmFollowBtn');
-    visit.onclick = () => {
-      state.visitedFollow = true;
-      confirmBtn.disabled = false;
-      confirmBtn.innerHTML = `I follow @${esc(CFG.followHandle)} &check;`;
-    };
-    confirmBtn.onclick = () => {
-      if (!state.visitedFollow) return;
-      state.unlocked = true;
-      writeStore('unlocked', true);
-      if (state.pendingOfferKey && byKey[state.pendingOfferKey]) {
-        openOfferDetail(state.pendingOfferKey);
-      } else {
-        modal().close();
-      }
-    };
-    document.getElementById('backStep1Btn').onclick = openGateStep1;
+    `;
+
+    if (!isStep2) {
+      const inp = document.getElementById('egUrlInput');
+      const err = document.getElementById('egErr');
+      document.getElementById('egPasteBtn').onclick = async () => {
+        try {
+          const txt = await navigator.clipboard.readText();
+          if (txt) { inp.value = txt.trim(); err.textContent = ''; }
+        } catch {
+          err.textContent = 'Paste with Ctrl+V / Cmd+V directly into the box.';
+          inp.focus();
+        }
+      };
+      const goStep2 = () => {
+        const res = validateShareLink(inp.value);
+        if (!res.ok) { err.textContent = res.err; return; }
+        renderEntryGate(2);
+      };
+      document.getElementById('egNextBtn').onclick = goStep2;
+      inp.onkeydown = (e) => { if (e.key === 'Enter') goStep2(); };
+    } else {
+      const followBtn = document.getElementById('egFollowBtn');
+      const vBox = document.getElementById('egVerifyBox');
+      const vFill = document.getElementById('egVfill');
+      const vTxt = document.getElementById('egVtxt');
+      document.getElementById('egBackBtn').onclick = () => {
+        if (verifyTimer) { clearInterval(verifyTimer); verifyTimer = null; }
+        renderEntryGate(1);
+      };
+      followBtn.onclick = () => {
+        if (verifyTimer) return;
+        vBox.classList.remove('hidden');
+        let ms = 0;
+        const total = 4000;
+        vFill.style.width = '8%';
+        verifyTimer = setInterval(() => {
+          ms += 200;
+          const pct = Math.min(100, Math.round((ms / total) * 100));
+          vFill.style.width = pct + '%';
+          const left = Math.max(0, Math.ceil((total - ms) / 1000));
+          if (ms < total) {
+            vTxt.textContent = `Unlocking ${CFG.brand} in ${left}s...`;
+          } else {
+            clearInterval(verifyTimer);
+            verifyTimer = null;
+            vTxt.textContent = 'Verified! Unlocking directory...';
+            state.unlocked = true;
+            writeStore('unlocked', true);
+            setTimeout(() => {
+              renderEntryGate(1);
+              if (state.pendingOfferKey && byKey[state.pendingOfferKey]) {
+                openOfferDetail(state.pendingOfferKey);
+                state.pendingOfferKey = null;
+              }
+            }, 250);
+          }
+        }, 200);
+      };
+    }
   }
 
   function openOfferDetail(key) {
@@ -588,7 +671,7 @@
     if (!o) return;
     if (!state.unlocked) {
       state.pendingOfferKey = key;
-      openGateStep1();
+      renderEntryGate(1);
       return;
     }
     const isSaved = state.saved.has(o.key);
@@ -774,9 +857,9 @@
         </div>
       `);
       const r = document.getElementById('resetAccessBtn');
-      if (r) r.onclick = () => { state.unlocked = false; writeStore('unlocked', null); modal().close(); };
+      if (r) r.onclick = () => { state.unlocked = false; writeStore('unlocked', null); modal().close(); renderEntryGate(1); };
       const u = document.getElementById('unlockNowBtn');
-      if (u) u.onclick = () => { state.pendingOfferKey = null; openGateStep1(); };
+      if (u) u.onclick = () => { state.pendingOfferKey = null; modal().close(); renderEntryGate(1); };
     };
 
     document.getElementById('privacyBtn').onclick = () => {
@@ -794,4 +877,5 @@
   renderOffers();
   renderBills();
   bindEvents();
+  renderEntryGate(1);
 })();
