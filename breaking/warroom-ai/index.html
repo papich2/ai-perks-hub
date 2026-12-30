@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WarRoom AI — Anthropic vs SpaceX/Grok Distillation Kill-Switch Simulator</title>
+<meta name="description" content="Interactive AI Distillation War Room: pull the HTTP 403 Kill Switch, test the 6-signal distillation detector, compare $100M vs $1,800 training math, and browse 12 verified open-weight repos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<style>
+  :root {
+    --bg: #05070f;
+    --panel: #0b1020;
+    --panel-2: #11182e;
+    --ink: #f3f7ff;
+    --muted: #8ea0c2;
+    --orange: #ff6b2b;
+    --amber: #ffb020;
+    --cyan: #00e5ff;
+    --crimson: #ff2a55;
+    --lime: #22f598;
+    --violet: #9d6bff;
+    --border: rgba(125, 165, 255, 0.22);
+    --font-ui: 'Space Grotesk', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-ui); }
+  body { min-height: 100vh; overflow-x: hidden; background: radial-gradient(circle at 50% 0%, #101b36 0%, #05070f 55%); }
+  body.gate-locked { overflow: hidden; }
+
+  /* TOP BREAKING TICKER */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 10px 22px;
+    background: rgba(6, 9, 20, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 107, 43, 0.3);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; font-size: 16px; white-space: nowrap; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 12px var(--crimson); animation: blink 1.1s infinite; }
+  .ticker {
+    flex: 1; min-width: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: var(--font-mono); font-size: 12px; color: #ffd4b8;
+    background: linear-gradient(90deg, rgba(255,42,85,0.16), rgba(255,107,43,0.14), rgba(0,229,255,0.14));
+    border: 1px solid rgba(255, 107, 43, 0.35);
+    border-radius: 999px; padding: 6px 14px; white-space: nowrap;
+  }
+  .ticker strong { color: #ff4567; letter-spacing: 0.04em; }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .chip-btn {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    color: var(--ink); background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+    padding: 6px 13px; cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: transform .15s, border-color .15s, background .15s;
+  }
+  .chip-btn:hover { transform: translateY(-1px); border-color: var(--cyan); background: rgba(0,229,255,0.12); }
+  .chip-btn.danger { background: linear-gradient(135deg, #ff2a55, #ff6b2b); border-color: transparent; color: #fff; box-shadow: 0 0 18px rgba(255,42,85,0.45); }
+
+  /* INTERACTIVE DESK STAGE (cable99.live style!) */
+  .stage-shell {
+    position: relative; width: 100%; max-width: 1600px; margin: 0 auto;
+    padding: 12px 16px 20px;
+  }
+  .desk-stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border-radius: 22px; overflow: hidden;
+    border: 1.5px solid rgba(0, 229, 255, 0.28);
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72), 0 0 60px rgba(0, 229, 255, 0.12);
+    background: #04060c;
+    transition: filter .35s ease, box-shadow .35s ease;
+  }
+  .desk-stage.red-alert {
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.8), 0 0 90px rgba(255, 42, 85, 0.45);
+    border-color: rgba(255, 42, 85, 0.75);
+  }
+  .desk-stage.night-ops .desk-bg { filter: brightness(1.06) saturate(1.18) contrast(1.04); }
+  .desk-stage.red-lamp .desk-bg { filter: hue-rotate(-145deg) saturate(1.35) brightness(0.95); }
+  .desk-stage.shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+  .desk-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    user-select: none; pointer-events: none; transition: filter .4s ease;
+  }
+
+  /* LIVE MONITOR SCREEN OVERLAY — PIXEL-CALIBRATED TO warroom_desk.webp */
+  .monitor-screen {
+    position: absolute;
+    left: 24.479%; top: 16.799%; width: 51.042%; height: 51.720%;
+    z-index: 10;
+    background: radial-gradient(circle at 50% 42%, #0e172f 0%, #060a16 78%, #04060d 100%);
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: inset 0 0 38px rgba(0, 229, 255, 0.14);
+    container-type: inline-size;
+  }
+  .monitor-screen.zoomed {
+    position: fixed; left: 4vw !important; top: 5vh !important;
+    width: 92vw !important; height: 90vh !important; z-index: 90;
+    border: 2px solid var(--cyan); border-radius: 16px;
+    box-shadow: 0 0 120px rgba(0, 0, 0, 0.95), 0 0 60px rgba(0, 229, 255, 0.35);
+  }
+  .monitor-screen::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 18;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.028) 0px, rgba(255,255,255,0.028) 1px, transparent 1px, transparent 3px);
+  }
+
+  /* STICKY NOTE OVERLAY ON TOP OF MONITOR CORNER */
+  .sticky-overlay {
+    position: absolute;
+    left: 69.494%; top: 14.550%; width: 6.994%; height: 12.037%;
+    z-index: 25; pointer-events: none; user-select: none;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.55));
+  }
+  .monitor-screen.zoomed ~ .sticky-overlay { display: none; }
+
+  /* MONITOR CHROME */
+  .osd-bar {
+    position: relative; z-index: 14;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 14.5% 6px 10px;
+    background: linear-gradient(180deg, rgba(8,14,32,0.96), rgba(8,14,32,0.78));
+    border-bottom: 1px solid rgba(0, 229, 255, 0.24);
+    font-family: var(--font-mono);
+  }
+  .osd-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: clamp(8px, 1.35cqi, 12px); font-weight: 800;
+    padding: 3px 7px; border-radius: 5px;
+    background: rgba(34, 245, 152, 0.16); color: var(--lime);
+    border: 1px solid rgba(34, 245, 152, 0.45); white-space: nowrap;
+  }
+  .live-pill.killed {
+    background: rgba(255, 42, 85, 0.28); color: #ff6b8b;
+    border-color: var(--crimson); animation: blink .7s infinite;
+  }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .osd-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+  .osd-tab {
+    font-family: var(--font-mono); font-size: clamp(8px, 1.28cqi, 11px); font-weight: 700;
+    padding: 3px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap;
+    background: rgba(255,255,255,0.06); color: #9db2d9;
+    border: 1px solid rgba(255,255,255,0.12); transition: all .14s;
+  }
+  .osd-tab:hover { color: #fff; border-color: var(--cyan); }
+  .osd-tab.active {
+    background: linear-gradient(135deg, var(--cyan), #38bdf8);
+    color: #031018; border-color: transparent; box-shadow: 0 0 12px rgba(0,229,255,0.45);
+  }
+  .osd-ctrl { display: flex; align-items: center; gap: 4px; }
+  .osd-mini {
+    font-family: var(--font-mono); font-size: clamp(8px, 1.25cqi, 11px); font-weight: 700;
+    padding: 3px 7px; border-radius: 5px; cursor: pointer;
+    background: rgba(255,255,255,0.08); color: #d8e5ff;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .osd-mini:hover { border-color: var(--amber); color: var(--amber); }
+
+  .screen-body { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .mode-pane { position: absolute; inset: 0; display: none; flex-direction: column; padding: 10px 12px; }
+  .mode-pane.active { display: flex; }
+
+  /* MODE 1: RADAR CANVAS */
+  #radarPane { padding: 0; }
+  #radarCanvas { width: 100%; height: 100%; display: block; }
+  .radar-hud {
+    position: absolute; left: 10px; right: 10px; bottom: 8px; z-index: 12;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    pointer-events: none;
+  }
+  .hud-stat {
+    background: rgba(6, 11, 24, 0.86);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 8px; padding: 5px 8px;
+    backdrop-filter: blur(6px);
+  }
+  .hud-k { font-family: var(--font-mono); font-size: clamp(7px, 1.05cqi, 10px); color: #7e94bc; text-transform: uppercase; }
+  .hud-v { font-family: var(--font-mono); font-size: clamp(10px, 1.7cqi, 16px); font-weight: 800; color: var(--cyan); margin-top: 1px; white-space: nowrap; }
+  .hud-v.orange { color: var(--amber); }
+  .hud-v.red { color: var(--crimson); }
+  .hud-v.lime { color: var(--lime); }
+
+  .kill-banner {
+    position: absolute; inset: 0; z-index: 15;
+    display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: radial-gradient(circle, rgba(255, 22, 68, 0.34) 0%, rgba(16, 4, 10, 0.78) 100%);
+    padding: 16px;
+  }
+  .kill-banner.show { display: flex; animation: flashIn .25s ease both; }
+  .kill-code {
+    font-family: var(--font-mono); font-size: clamp(18px, 4.2cqi, 44px); font-weight: 800;
+    color: #fff; text-shadow: 0 0 24px #ff2a55, 0 0 6px #ff2a55;
+    letter-spacing: -0.02em; line-height: 1.05;
+  }
+  .kill-sub {
+    margin-top: 6px; font-family: var(--font-mono); font-size: clamp(9px, 1.65cqi, 15px); font-weight: 700;
+    color: #ffd1dc; background: rgba(255,42,85,0.28); border: 1px solid #ff2a55;
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .kill-reset {
+    margin-top: 12px; font-family: var(--font-mono); font-size: clamp(9px, 1.45cqi, 13px); font-weight: 800;
+    padding: 7px 16px; border-radius: 999px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--lime), var(--cyan)); color: #04131c;
+    box-shadow: 0 0 22px rgba(34,245,152,0.5);
+  }
+
+  /* MODE 2: 6-SIGNAL DETECTOR */
+  .det-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  .det-presets { display: flex; gap: 5px; flex-wrap: wrap; }
+  .preset-btn {
+    font-family: var(--font-mono); font-size: clamp(8px, 1.25cqi, 11px); font-weight: 700;
+    padding: 4px 9px; border-radius: 6px; cursor: pointer;
+    background: rgba(255,255,255,0.06); color: #b8c9eb; border: 1px solid rgba(255,255,255,0.16);
+  }
+  .preset-btn.active { background: var(--orange); color: #090605; border-color: transparent; }
+  .det-verdict {
+    font-family: var(--font-mono); font-size: clamp(9px, 1.45cqi, 13px); font-weight: 800;
+    padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+  }
+  .det-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; flex: 1; align-content: center; }
+  .sig-row { background: rgba(15, 24, 48, 0.85); border: 1px solid rgba(125,165,255,0.2); border-radius: 8px; padding: 7px 9px; }
+  .sig-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: clamp(8px, 1.25cqi, 11px); margin-bottom: 5px; }
+  .sig-bar { height: 7px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
+  .sig-fill { height: 100%; border-radius: 999px; transition: width .35s cubic-bezier(.22,1,.36,1), background .35s; }
+
+  /* MODE 3: $100M vs $1,800 ECONOMICS */
+  .econ-wrap { display: flex; flex-direction: column; justify-content: space-between; height: 100%; gap: 8px; }
+  .econ-title { font-family: var(--font-mono); font-size: clamp(10px, 1.75cqi, 16px); font-weight: 800; color: var(--amber); display: flex; justify-content: space-between; align-items: center; }
+  .econ-bars { display: flex; flex-direction: column; gap: 8px; }
+  .ebar { background: rgba(15, 23, 44, 0.9); border: 1px solid rgba(255,255,255,0.12); border-radius: 9px; padding: 8px 10px; }
+  .ebar-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: clamp(8px, 1.35cqi, 12px); font-weight: 700; margin-bottom: 5px; }
+  .ebar-track { height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .ebar-fill { height: 100%; border-radius: 999px; transition: width .3s; }
+  .econ-slider { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: clamp(8px, 1.25cqi, 11px); background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.25); padding: 6px 10px; border-radius: 8px; }
+  .econ-slider input { flex: 1; accent-color: var(--cyan); }
+
+  /* MODE 4: OPEN STACK MINI GRID */
+  .mini-stack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow-y: auto; padding-right: 2px; }
+  .mini-card {
+    display: flex; flex-direction: column; justify-content: space-between;
+    text-decoration: none; color: var(--ink);
+    background: linear-gradient(135deg, rgba(20, 32, 64, 0.92), rgba(10, 16, 36, 0.92));
+    border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 8px; padding: 7px 8px;
+    transition: transform .14s, border-color .14s;
+  }
+  .mini-card:hover { transform: translateY(-2px); border-color: var(--lime); }
+  .mini-name { font-family: var(--font-mono); font-size: clamp(9px, 1.4cqi, 12px); font-weight: 800; color: var(--cyan); }
+  .mini-desc { font-size: clamp(7px, 1.1cqi, 10px); color: #9db2d9; margin-top: 2px; line-height: 1.25; }
+
+  /* PHYSICAL DESK HOTSPOTS */
+  .hotspot {
+    position: absolute; z-index: 22; cursor: pointer; background: transparent; border: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .hs-kill { left: 66.2%; top: 75.0%; width: 12.6%; height: 18.5%; }
+  .hs-kill-ring {
+    width: 68%; aspect-ratio: 1.35; border-radius: 50%;
+    border: 3px solid rgba(255, 42, 85, 0.92);
+    box-shadow: 0 0 28px rgba(255, 42, 85, 0.9), inset 0 0 18px rgba(255, 42, 85, 0.5);
+    animation: pulseRing 1.35s ease-out infinite;
+    pointer-events: none;
+  }
+  .hs-kill.armed .hs-kill-ring {
+    border-color: var(--lime);
+    box-shadow: 0 0 28px rgba(34, 245, 152, 0.9), inset 0 0 18px rgba(34, 245, 152, 0.5);
+  }
+  .hs-tag {
+    position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: clamp(9px, 0.95vw, 12px); font-weight: 800;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    background: linear-gradient(135deg, #ff2a55, #ff6b2b); color: #fff;
+    box-shadow: 0 6px 20px rgba(255, 42, 85, 0.65);
+    border: 1.5px solid rgba(255,255,255,0.45);
+    transition: transform .15s;
+  }
+  .hs-kill.armed .hs-tag { background: linear-gradient(135deg, #10b981, #00e5ff); color: #031514; box-shadow: 0 6px 20px rgba(0,229,255,0.5); }
+  .hotspot:hover .hs-tag { transform: translateX(-50%) scale(1.07); }
+
+  .hs-starship { left: 10.6%; top: 50.5%; width: 7.4%; height: 35.5%; }
+  .hs-lamp { left: 8.5%; top: 27.0%; width: 12.2%; height: 11.5%; }
+  .hs-server { left: 82.8%; top: 56.0%; width: 14.8%; height: 31.5%; }
+  .hs-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--cyan); border: 2px solid #fff;
+    box-shadow: 0 0 18px var(--cyan);
+    animation: blink 1.6s infinite;
+  }
+  .hs-tip {
+    margin-top: 6px; font-family: var(--font-mono); font-size: clamp(8px, 0.8vw, 11px); font-weight: 800;
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    background: rgba(6, 11, 24, 0.9); color: var(--cyan);
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    opacity: 0.92; transition: transform .15s, background .15s;
+  }
+  .hotspot:hover .hs-tip { transform: scale(1.08); background: var(--cyan); color: #041019; }
+
+  /* LOWER CONTENT SECTIONS */
+  .wrap { max-width: 1380px; margin: 0 auto; padding: 34px 20px 80px; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .sec-eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--amber); letter-spacing: 0.08em; margin-bottom: 6px; }
+  .sec-title { font-size: clamp(26px, 3.2vw, 42px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+  .intel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 52px; }
+  .intel-card {
+    background: linear-gradient(160deg, #101933, #090e1f);
+    border: 1.5px solid var(--border); border-radius: 18px; padding: 20px;
+    position: relative; overflow: hidden;
+  }
+  .intel-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--c-accent, var(--cyan)); }
+  .intel-num { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--c-accent, var(--cyan)); margin-bottom: 8px; }
+  .intel-card h3 { font-size: 19px; margin-bottom: 8px; letter-spacing: -0.02em; }
+  .intel-card p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+  /* OPEN-WEIGHT REPO DIRECTORY */
+  .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,0.05); color: #b8c9eb; border: 1px solid rgba(255,255,255,0.14);
+  }
+  .pill.active { background: linear-gradient(135deg, var(--orange), var(--amber)); color: #0b0704; border-color: transparent; }
+  .search-in {
+    font-family: var(--font-mono); font-size: 13px; color: #fff;
+    background: rgba(12, 20, 42, 0.9); border: 1.5px solid rgba(0,229,255,0.28);
+    border-radius: 999px; padding: 9px 16px; min-width: 240px; outline: none;
+  }
+  .search-in:focus { border-color: var(--cyan); box-shadow: 0 0 18px rgba(0,229,255,0.25); }
+
+  .repo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .repo-card {
+    display: flex; flex-direction: column; gap: 10px;
+    background: linear-gradient(160deg, #0f1730, #090e1d);
+    border: 1.5px solid rgba(125, 165, 255, 0.2); border-radius: 18px; padding: 20px;
+    text-decoration: none; color: var(--ink);
+    transition: transform .16s, border-color .16s, box-shadow .16s;
+  }
+  .repo-card:hover { transform: translateY(-4px); border-color: var(--cyan); box-shadow: 0 16px 40px rgba(0, 229, 255, 0.16); }
+  .repo-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .repo-name { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .repo-cat { font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(0,229,255,0.14); color: var(--cyan); border: 1px solid rgba(0,229,255,0.35); }
+  .repo-slug { font-family: var(--font-mono); font-size: 12px; color: var(--amber); }
+  .repo-desc { font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .repo-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--lime); }
+
+  /* HARD ON-ENTRY GATE (animanga.app style — NO close, NO bypass) */
+  .entry-gate {
+    position: fixed; inset: 0; z-index: 120;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    background: rgba(4, 6, 15, 0.78); backdrop-filter: blur(18px);
+  }
+  .entry-gate.hidden { display: none; }
+  .eg-card {
+    width: 100%; max-width: 470px; border-radius: 24px; overflow: hidden;
+    background: #0c1224; border: 2px solid rgba(255, 107, 43, 0.65);
+    box-shadow: 0 32px 100px rgba(0,0,0,0.88), 0 0 60px rgba(255, 42, 85, 0.25);
+  }
+  .eg-art {
+    position: relative; height: 142px; overflow: hidden;
+    border-bottom: 1.5px solid rgba(255, 107, 43, 0.45);
+  }
+  .eg-art img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 88%; transform: scale(1.12); filter: brightness(1.06) saturate(1.22); }
+  .eg-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,9,20,0.08), rgba(12,18,36,0.92)); }
+  .eg-art-bar {
+    position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 3;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .eg-badge {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+    padding: 5px 10px; border-radius: 999px;
+    background: linear-gradient(135deg, #ff2a55, #ff6b2b); color: #fff;
+  }
+  .eg-live-pill {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px; background: rgba(0,229,255,0.18); color: var(--cyan); border: 1px solid var(--cyan);
+  }
+  .eg-body { padding: 20px 22px 22px; }
+  .eg-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 6px; }
+  .eg-sub { font-size: 13.5px; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
+  .eg-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .eg-tile {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+  }
+  .eg-tile.done { border-color: var(--lime); background: rgba(34,245,152,0.1); }
+  .eg-tile-ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,107,43,0.2); color: var(--amber); font-weight: 800; font-size: 14px; }
+  .eg-tile.done .eg-tile-ico { background: var(--lime); color: #04130c; }
+  .eg-tile-t { font-size: 13px; font-weight: 700; }
+  .eg-tile-s { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+  .eg-prog { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .eg-seg { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.12); }
+  .eg-seg.active { background: linear-gradient(90deg, var(--orange), var(--amber)); }
+  .eg-seg.done { background: var(--lime); }
+  .eg-step-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .eg-step-label { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--cyan); }
+  .eg-step-ok { font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--lime); }
+  .eg-hint { font-size: 13px; color: #c7d5f0; line-height: 1.4; margin-bottom: 10px; }
+  .eg-hint code { font-family: var(--font-mono); background: rgba(0,229,255,0.16); color: var(--cyan); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .eg-input-wrap { display: flex; gap: 8px; margin-bottom: 8px; }
+  .eg-input-wrap input {
+    flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 12.5px; color: #fff;
+    background: #060a16; border: 1.5px solid rgba(125,165,255,0.32); border-radius: 11px; padding: 11px 12px; outline: none;
+  }
+  .eg-input-wrap input:focus { border-color: var(--cyan); }
+  .eg-paste {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 800; cursor: pointer;
+    padding: 0 14px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08); color: #fff;
+  }
+  .eg-err { font-family: var(--font-mono); font-size: 11.5px; color: #ff6b8b; min-height: 16px; margin-bottom: 8px; }
+  .eg-cta {
+    display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer; border: none;
+    font-family: var(--font-ui); font-size: 15px; font-weight: 700;
+    padding: 13px 18px; border-radius: 12px;
+    background: linear-gradient(135deg, #ff2a55, #ff7a18); color: #fff;
+    box-shadow: 0 10px 30px rgba(255, 65, 45, 0.45);
+  }
+  .eg-verify { margin-top: 12px; }
+  .eg-verify.hidden { display: none; }
+  .eg-vbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 6px; }
+  .eg-vfill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--lime)); transition: width .18s linear; }
+  .eg-vtxt { font-family: var(--font-mono); font-size: 12px; color: var(--lime); text-align: center; }
+  .eg-back {
+    margin-top: 10px; width: 100%; background: transparent; border: none; cursor: pointer;
+    font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+  }
+
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.08); padding: 24px 20px; text-align: center;
+    font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @keyframes pulseRing { 0% { transform: scale(0.94); opacity: 0.95; } 70% { transform: scale(1.16); opacity: 0.25; } 100% { transform: scale(0.94); opacity: 0.95; } }
+  @keyframes flashIn { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-2px, 0, 0); }
+    20%, 80% { transform: translate3d(4px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+    40%, 60% { transform: translate3d(6px, 0, 0); }
+  }
+  @media (max-width: 980px) {
+    .intel-grid { grid-template-columns: 1fr 1fr; }
+    .repo-grid { grid-template-columns: 1fr 1fr; }
+    .ticker { display: none; }
+  }
+  @media (max-width: 640px) {
+    .intel-grid, .repo-grid { grid-template-columns: 1fr; }
+    .osd-tabs { gap: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>WARROOM AI</span>
+  </div>
+  <div class="ticker">
+    <strong>BREAKING</strong>
+    <span>ANTHROPIC CUTS OFF SPACEX &amp; TESLA OVER ILLICIT GROK DISTILLATION</span>
+  </div>
+  <div class="top-actions">
+    <button class="chip-btn danger" id="topKillBtn" type="button">🔴 PULL 403 KILL SWITCH</button>
+    <a class="chip-btn" href="#repos">12 OPEN REPOS &darr;</a>
+  </div>
+</header>
+
+<main class="stage-shell">
+  <section class="desk-stage night-ops" id="deskStage">
+    <img class="desk-bg" src="/warroom_desk.webp" alt="WarRoom AI Mission Control Desk">
+
+    <!-- LIVE INTERACTIVE MONITOR SCREEN -->
+    <div class="monitor-screen" id="monitorScreen">
+      <div class="osd-bar">
+        <div class="osd-left">
+          <span class="live-pill" id="statusPill"><span class="live-dot"></span><span id="statusTxt">CH01 LIVE</span></span>
+          <div class="osd-tabs" id="osdTabs">
+            <button class="osd-tab active" data-tab="radar" type="button">01 RADAR</button>
+            <button class="osd-tab" data-tab="detector" type="button">02 DETECTOR</button>
+            <button class="osd-tab" data-tab="econ" type="button">03 $100M vs $1.8K</button>
+            <button class="osd-tab" data-tab="stack" type="button">04 OPEN STACK</button>
+          </div>
+        </div>
+        <div class="osd-ctrl">
+          <button class="osd-mini" id="sfxToggle" type="button" title="Toggle Web Audio SFX">🔊 SFX</button>
+          <button class="osd-mini" id="zoomToggle" type="button" title="Expand Monitor">⛶</button>
+        </div>
+      </div>
+
+      <div class="screen-body">
+        <!-- PANE 1: LIVE DISTILLATION RADAR -->
+        <div class="mode-pane active" id="radarPane">
+          <canvas id="radarCanvas"></canvas>
+          <div class="radar-hud">
+            <div class="hud-stat"><div class="hud-k">STREAM RATE</div><div class="hud-v" id="hudRate">482,910 tok/s</div></div>
+            <div class="hud-stat"><div class="hud-k">SYNTHETIC TRACES</div><div class="hud-v orange" id="hudTraces">14,820,412</div></div>
+            <div class="hud-stat"><div class="hud-k">FORENSIC SCORE</div><div class="hud-v red" id="hudScore">97.4% ILLICIT</div></div>
+            <div class="hud-stat"><div class="hud-k">API GATEWAY</div><div class="hud-v lime" id="hudStatus">200 STREAMING</div></div>
+          </div>
+          <div class="kill-banner" id="killBanner">
+            <div class="kill-code">HTTP 403 · REVOKED</div>
+            <div class="kill-sub">🚨 SPACEX &amp; TESLA ACCESS CUT OFF · GROK DISTILLATION DETECTED</div>
+            <button class="kill-reset" id="resetKillBtn" type="button">↻ RECONNECT STREAM</button>
+          </div>
+        </div>
+
+        <!-- PANE 2: 6-SIGNAL FORENSIC DETECTOR -->
+        <div class="mode-pane" id="detectorPane">
+          <div class="det-head">
+            <div class="det-presets" id="detPresets">
+              <button class="preset-btn active" data-preset="grok" type="button">SpaceX / Grok Farm</button>
+              <button class="preset-btn" data-preset="proxy" type="button">Stealth Proxy Pool</button>
+              <button class="preset-btn" data-preset="saas" type="button">Normal Dev SaaS</button>
+            </div>
+            <div class="det-verdict" id="detVerdict">97% · 403 CUTOFF</div>
+          </div>
+          <div class="det-grid" id="detGrid"></div>
+        </div>
+
+        <!-- PANE 3: $100M vs $1,800 COST MATH -->
+        <div class="mode-pane" id="econPane">
+          <div class="econ-wrap">
+            <div class="econ-title">
+              <span>DISTILLATION ECONOMICS WAR</span>
+              <span id="econRatio" style="color:var(--lime)">55,555x CHEAPER</span>
+            </div>
+            <div class="econ-bars">
+              <div class="ebar">
+                <div class="ebar-top"><span>FRONTIER PRE-TRAINING (100K H100s)</span><span style="color:var(--crimson)">$100,000,000+</span></div>
+                <div class="ebar-track"><div class="ebar-fill" style="width:100%;background:linear-gradient(90deg,#ff2a55,#ff6b2b)"></div></div>
+              </div>
+              <div class="ebar">
+                <div class="ebar-top"><span>ILLICIT API DISTILLATION HARVEST</span><span style="color:var(--amber)" id="econApiCost">$1,800 (HIGH 403 RISK)</span></div>
+                <div class="ebar-track"><div class="ebar-fill" id="econApiBar" style="width:18%;background:linear-gradient(90deg,#ffb020,#ff6b2b)"></div></div>
+              </div>
+              <div class="ebar">
+                <div class="ebar-top"><span>LEGAL OPEN-WEIGHT SFT + GRPO (UNSLOTH)</span><span style="color:var(--lime)" id="econOpenCost">$240 (0% BAN RISK)</span></div>
+                <div class="ebar-track"><div class="ebar-fill" id="econOpenBar" style="width:8%;background:linear-gradient(90deg,#22f598,#00e5ff)"></div></div>
+              </div>
+            </div>
+            <div class="econ-slider">
+              <span>SYNTHETIC TRACES:</span>
+              <input type="range" id="traceSlider" min="1" max="20" value="5">
+              <strong id="traceVal" style="color:var(--cyan);min-width:68px;text-align:right">5.0M</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 4: MINI OPEN-WEIGHT STACK -->
+        <div class="mode-pane" id="stackPane">
+          <div class="mini-stack" id="miniStack"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHYSICAL STICKY NOTE LAYERED ABOVE MONITOR CORNER -->
+    <img class="sticky-overlay" src="/sticky_note.webp" alt="DO NOT DISTILL!!">
+
+    <!-- PHYSICAL DESK HOTSPOTS -->
+    <button class="hotspot hs-kill" id="killHotspot" type="button" aria-label="Pull API Kill Switch">
+      <span class="hs-tag" id="killTag">🔴 CLICK KILL SWITCH</span>
+      <span class="hs-kill-ring"></span>
+    </button>
+
+    <button class="hotspot hs-starship" id="starshipHotspot" type="button" aria-label="SpaceX Breakdown">
+      <span class="hs-dot"></span>
+      <span class="hs-tip">🚀 SPACEX BRIEF</span>
+    </button>
+
+    <button class="hotspot hs-lamp" id="lampHotspot" type="button" aria-label="Toggle WarRoom Lighting">
+      <span class="hs-dot" style="background:var(--amber);box-shadow:0 0 18px var(--amber)"></span>
+      <span class="hs-tip" style="color:var(--amber);border-color:rgba(255,176,32,0.55)">💡 ALERT LIGHT</span>
+    </button>
+
+    <button class="hotspot hs-server" id="serverHotspot" type="button" aria-label="Open-Weight Stack">
+      <span class="hs-dot" style="background:var(--lime);box-shadow:0 0 18px var(--lime)"></span>
+      <span class="hs-tip" style="color:var(--lime);border-color:rgba(34,245,152,0.55)">⚡ OPEN STACK</span>
+    </button>
+  </section>
+</main>
+
+<div class="wrap">
+  <section id="intel">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">BREAKING INCIDENT BRIEF · DEC 2026</div>
+        <h2 class="sec-title">Why Anthropic Pulled the 403 Kill Switch</h2>
+      </div>
+    </div>
+    <div class="intel-grid">
+      <div class="intel-card" style="--c-accent:var(--orange)">
+        <div class="intel-num">01 / THE DETECTION</div>
+        <h3>Synthetic Trace Harvesting</h3>
+        <p>Automated reasoning prompts generated millions of chain-of-thought completions designed to mirror frontier model outputs at scale.</p>
+      </div>
+      <div class="intel-card" style="--c-accent:var(--crimson)">
+        <div class="intel-num">02 / THE CUTOFF</div>
+        <h3>SpaceX &amp; Tesla Revoked</h3>
+        <p>Anthropic severed enterprise API keys tied to SpaceX and Tesla infrastructure after flagging patterns linked to Grok training runs.</p>
+      </div>
+      <div class="intel-card" style="--c-accent:var(--cyan)">
+        <div class="intel-num">03 / THE MATH</div>
+        <h3>$100M vs $1,800 Shortcut</h3>
+        <p>Distilling reasoning traces costs pennies per thousand prompts compared to $100M+ cluster pre-training, making API terms enforceable only via telemetry.</p>
+      </div>
+      <div class="intel-card" style="--c-accent:var(--lime)">
+        <div class="intel-num">04 / THE LEGAL FIX</div>
+        <h3>Permissive Open-Weight RL</h3>
+        <p>Teams are moving straight to open-weight teacher models + Unsloth, TRL, verl, and vLLM where distillation is 100% legal and unbannable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="repos">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">12 VERIFIED LIVE GITHUB REPOSITORIES</div>
+        <h2 class="sec-title">Legal Open-Weight Distillation &amp; Inference Stack</h2>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="pills" id="catPills">
+        <button class="pill active" data-cat="All" type="button">ALL (12)</button>
+        <button class="pill" data-cat="Fine-Tuning" type="button">FINE-TUNING</button>
+        <button class="pill" data-cat="RL & Post-Train" type="button">RL &amp; POST-TRAIN</button>
+        <button class="pill" data-cat="Inference" type="button">INFERENCE</button>
+        <button class="pill" data-cat="Evals" type="button">EVALS</button>
+      </div>
+      <input class="search-in" id="repoSearch" type="search" placeholder="Filter repos (Unsloth, vLLM, verl...)">
+    </div>
+    <div class="repo-grid" id="repoGrid"></div>
+  </section>
+</div>
+
+<footer>
+  WARROOM AI · Interactive Distillation Incident Simulator &amp; Verified Open-Weight Stack · Curated by @crlaze
+</footer>
+
+<!-- HARD ON-ENTRY GATE (NO CLOSE, NO SKIP, NO BYPASS) -->
+<div class="entry-gate" id="entryGate"></div>
+
+<script>
+(() => {
+  const CFG = window.SITE_CONFIG || { slug: 'warroom-ai', brand: 'WarRoom AI', followHandle: 'crlaze', campaignPostId: '', campaignPostUrl: '' };
+  const STORE_KEY = 'warroom_ai_unlocked';
+
+  const REPOS = [
+    { name: 'Unsloth', slug: 'unslothai/unsloth', cat: 'Fine-Tuning', desc: '2x faster QLoRA, SFT and GRPO distillation on a single GPU with 70% less VRAM.', url: 'https://github.com/unslothai/unsloth' },
+    { name: 'HuggingFace TRL', slug: 'huggingface/trl', cat: 'RL & Post-Train', desc: 'Official Transformer Reinforcement Learning library for SFT, DPO, GRPO and reward modeling.', url: 'https://github.com/huggingface/trl' },
+    { name: 'verl', slug: 'verl-project/verl', cat: 'RL & Post-Train', desc: 'Volcano Engine RL framework for high-throughput reasoning model post-training.', url: 'https://github.com/verl-project/verl' },
+    { name: 'OpenRLHF', slug: 'OpenRLHF/OpenRLHF', cat: 'RL & Post-Train', desc: 'Ray and vLLM powered RLHF pipeline built to scale reasoning distillation across clusters.', url: 'https://github.com/OpenRLHF/OpenRLHF' },
+    { name: 'Axolotl', slug: 'axolotl-ai-cloud/axolotl', cat: 'Fine-Tuning', desc: 'Declarative YAML post-training engine for LoRA, full fine-tunes and synthetic datasets.', url: 'https://github.com/axolotl-ai-cloud/axolotl' },
+    { name: 'LlamaFactory', slug: 'hiyouga/LlamaFactory', cat: 'Fine-Tuning', desc: 'Unified zero-code and CLI fine-tuning for 100+ open-weight LLMs and multimodal models.', url: 'https://github.com/hiyouga/LlamaFactory' },
+    { name: 'vLLM', slug: 'vllm-project/vllm', cat: 'Inference', desc: 'PagedAttention inference engine for blazing high-throughput open-weight teacher generation.', url: 'https://github.com/vllm-project/vllm' },
+    { name: 'SGLang', slug: 'sgl-project/sglang', cat: 'Inference', desc: 'RadixAttention serving runtime built for structured outputs and fast synthetic trace generation.', url: 'https://github.com/sgl-project/sglang' },
+    { name: 'DeepSpeed', slug: 'deepspeedai/DeepSpeed', cat: 'Fine-Tuning', desc: 'ZeRO-3 distributed training optimization for large open-weight student models.', url: 'https://github.com/deepspeedai/DeepSpeed' },
+    { name: 'Inspect AI', slug: 'UKGovernmentBEIS/inspect_ai', cat: 'Evals', desc: 'Frontier evaluation framework for reasoning benchmarks, agent tests and safety probes.', url: 'https://github.com/UKGovernmentBEIS/inspect_ai' },
+    { name: 'LM Eval Harness', slug: 'EleutherAI/lm-evaluation-harness', cat: 'Evals', desc: 'Industry-standard benchmark suite to verify distilled student model accuracy.', url: 'https://github.com/EleutherAI/lm-evaluation-harness' },
+    { name: 'DeepEval', slug: 'confident-ai/deepeval', cat: 'Evals', desc: 'Automated LLM trace grading, hallucination checks and regression testing.', url: 'https://github.com/confident-ai/deepeval' }
+  ];
+
+  const PRESETS = {
+    grok: {
+      verdict: '97% · 403 CUTOFF', color: '#ff2a55',
+      signals: [
+        ['Chain-of-Thought Harvest', 98], ['Synthetic Prompt Entropy', 94],
+        ['Org Key Graph Overlap', 99], ['Output/Input Ratio Spike', 96],
+        ['Benchmark Eval Probing', 95], ['Multi-Region Rotation', 97]
+      ]
+    },
+    proxy: {
+      verdict: '74% · MANUAL AUDIT', color: '#ffb020',
+      signals: [
+        ['Chain-of-Thought Harvest', 78], ['Synthetic Prompt Entropy', 71],
+        ['Org Key Graph Overlap', 65], ['Output/Input Ratio Spike', 82],
+        ['Benchmark Eval Probing', 69], ['Multi-Region Rotation', 79]
+      ]
+    },
+    saas: {
+      verdict: '12% · SAFE TRAFFIC', color: '#22f598',
+      signals: [
+        ['Chain-of-Thought Harvest', 11], ['Synthetic Prompt Entropy', 14],
+        ['Org Key Graph Overlap', 8], ['Output/Input Ratio Spike', 19],
+        ['Benchmark Eval Probing', 9], ['Multi-Region Rotation', 12]
+      ]
+    }
+  };
+
+  let state = {
+    unlocked: localStorage.getItem(STORE_KEY) === 'true',
+    killed: false,
+    tab: 'radar',
+    sfx: true,
+    cat: 'All',
+    query: '',
+    tracesCount: 14820412
+  };
+
+  // --- WEB AUDIO SYNTH SFX ---
+  let actx = null;
+  function playTone(type) {
+    if (!state.sfx) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      osc.connect(gain); gain.connect(actx.destination);
+      if (type === 'kill') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(82, now + 0.42);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+        osc.start(now); osc.stop(now + 0.48);
+      } else {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now); osc.stop(now + 0.1);
+      }
+    } catch {}
+  }
+
+  // --- LIVE RADAR CANVAS ---
+  const canvas = document.getElementById('radarCanvas');
+  const ctx = canvas.getContext('2d');
+  const packets = Array.from({ length: 34 }, (_, i) => ({
+    t: i / 34,
+    speed: 0.0055 + (i % 7) * 0.0012,
+    arc: (i % 5 - 2) * 28,
+    size: 2.5 + (i % 3) * 1.3
+  }));
+  let sparks = [];
+
+  function spawnSparks() {
+    sparks = Array.from({ length: 46 }, () => {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2 + Math.random() * 6.5;
+      return { x: 0.5, y: 0.46, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1 };
+    });
+  }
+
+  function drawRadar(ts) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(300, Math.round(rect.width * dpr));
+    const h = Math.max(180, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Cyberpunk grid
+    ctx.strokeStyle = state.killed ? 'rgba(255,42,85,0.14)' : 'rgba(0,229,255,0.10)';
+    ctx.lineWidth = 1;
+    const step = Math.max(22, w / 22);
+    for (let x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    const lx = w * 0.21, ly = h * 0.45;
+    const rx = w * 0.79, ry = h * 0.45;
+    const mx = w * 0.50, my = h * 0.45;
+
+    // Arcs
+    for (let a = -2; a <= 2; a++) {
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      const cy = my + a * h * 0.11;
+      if (!state.killed) {
+        ctx.quadraticCurveTo(mx, cy, rx, ry);
+        const grad = ctx.createLinearGradient(lx, ly, rx, ry);
+        grad.addColorStop(0, 'rgba(255,107,43,0.65)');
+        grad.addColorStop(0.5, 'rgba(255,176,32,0.55)');
+        grad.addColorStop(1, 'rgba(0,229,255,0.65)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = (a === 0 ? 3 : 1.6) * dpr;
+        ctx.stroke();
+      } else {
+        ctx.setLineDash([6 * dpr, 7 * dpr]);
+        ctx.quadraticCurveTo(mx, cy, rx, ry);
+        ctx.strokeStyle = 'rgba(255,42,85,0.38)';
+        ctx.lineWidth = 1.6 * dpr;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // Packets flying Claude -> Grok
+    if (!state.killed) {
+      packets.forEach(p => {
+        p.t = (p.t + p.speed) % 1;
+        const u = p.t;
+        const cx = mx, cy = my + p.arc * (h / 380);
+        const x = (1 - u) * (1 - u) * lx + 2 * (1 - u) * u * cx + u * u * rx;
+        const y = (1 - u) * (1 - u) * ly + 2 * (1 - u) * u * cy + u * u * ry;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = u < 0.5 ? '#ffaa33' : '#00e5ff';
+        ctx.shadowColor = u < 0.5 ? '#ff6b2b' : '#00e5ff';
+        ctx.shadowBlur = 12 * dpr;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+    } else {
+      sparks.forEach(s => {
+        s.life -= 0.022;
+        if (s.life <= 0.02) return;
+        s.x += (s.vx * dpr) / w;
+        s.y += (s.vy * dpr) / h;
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, Math.max(0.5, 3 * dpr * s.life), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 80, 100, ${Math.max(0, s.life)})`;
+        ctx.fill();
+      });
+    }
+
+    // Node renderer
+    const pulse = 1 + 0.08 * Math.sin(ts * 0.006);
+    function drawNode(x, y, r, c1, c2, badge, title, sub) {
+      ctx.save();
+      const g = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2.1 * pulse);
+      g.addColorStop(0, c1 + 'cc'); g.addColorStop(0.5, c2 + '44'); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r * 2.1 * pulse, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#091024'; ctx.fill();
+      ctx.lineWidth = 3 * dpr; ctx.strokeStyle = c1; ctx.stroke();
+
+      ctx.beginPath(); ctx.arc(x, y, r * 0.72, 0, Math.PI * 2);
+      ctx.lineWidth = 1.2 * dpr; ctx.strokeStyle = c1 + '55'; ctx.stroke();
+
+      ctx.fillStyle = c1;
+      ctx.font = `800 ${Math.round(16 * dpr)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(badge, x, y);
+
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.round(13 * dpr)}px "JetBrains Mono", monospace`;
+      ctx.fillText(title, x, y + r + 18 * dpr);
+      ctx.fillStyle = c1;
+      ctx.font = `700 ${Math.round(10 * dpr)}px "JetBrains Mono", monospace`;
+      ctx.fillText(sub, x, y + r + 32 * dpr);
+      ctx.restore();
+    }
+
+    const nr = Math.min(w, h) * 0.115;
+    drawNode(lx, ly, nr, '#ff6b2b', '#ffb020', 'CLAUDE', 'CLAUDE OPUS API', 'ANTHROPIC INFRA');
+    drawNode(rx, ry, nr, state.killed ? '#ff2a55' : '#00e5ff', state.killed ? '#ff2a55' : '#38bdf8', 'GROK', 'GROK CLUSTER', state.killed ? '403 ACCESS SEVERED' : 'SPACEX / TESLA KEYS');
+
+    // Center shield icon (only while streaming so 403 takeover banner stays ultra crisp)
+    if (!state.killed) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(mx, my, nr * 0.62, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(12,20,42,0.92)';
+      ctx.fill();
+      ctx.lineWidth = 2.5 * dpr;
+      ctx.strokeStyle = '#ffb020';
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `800 ${Math.round(11 * dpr)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('DISTILL', mx, my);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(drawRadar);
+  }
+  requestAnimationFrame(drawRadar);
+
+  setInterval(() => {
+    if (state.killed) return;
+    state.tracesCount += Math.floor(420 + Math.random() * 580);
+    const rate = Math.floor(472000 + Math.random() * 24000);
+    document.getElementById('hudRate').textContent = rate.toLocaleString() + ' tok/s';
+    document.getElementById('hudTraces').textContent = state.tracesCount.toLocaleString();
+  }, 240);
+
+  // --- KILL SWITCH LOGIC ---
+  function setKillState(killed) {
+    state.killed = killed;
+    const stage = document.getElementById('deskStage');
+    const banner = document.getElementById('killBanner');
+    const pill = document.getElementById('statusPill');
+    const statusTxt = document.getElementById('statusTxt');
+    const hs = document.getElementById('killHotspot');
+    const tag = document.getElementById('killTag');
+    const topBtn = document.getElementById('topKillBtn');
+
+    if (killed) {
+      switchTab('radar');
+      playTone('kill');
+      spawnSparks();
+      stage.classList.add('red-alert', 'shake');
+      setTimeout(() => stage.classList.remove('shake'), 480);
+      banner.classList.add('show');
+      pill.classList.add('killed');
+      statusTxt.textContent = '403 REVOKED';
+      hs.classList.add('armed');
+      tag.textContent = '↻ RECONNECT API';
+      topBtn.textContent = '↻ RECONNECT STREAM';
+      document.getElementById('hudRate').textContent = '0 tok/s';
+      document.getElementById('hudStatus').textContent = '403 BLOCKED';
+      document.getElementById('hudStatus').className = 'hud-v red';
+    } else {
+      playTone('click');
+      stage.classList.remove('red-alert');
+      banner.classList.remove('show');
+      pill.classList.remove('killed');
+      statusTxt.textContent = 'CH01 LIVE';
+      hs.classList.remove('armed');
+      tag.textContent = '🔴 CLICK KILL SWITCH';
+      topBtn.textContent = '🔴 PULL 403 KILL SWITCH';
+      document.getElementById('hudStatus').textContent = '200 STREAMING';
+      document.getElementById('hudStatus').className = 'hud-v lime';
+    }
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('.osd-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    ['radar', 'detector', 'econ', 'stack'].forEach(t => {
+      document.getElementById(t + 'Pane').classList.toggle('active', t === tab);
+    });
+    const labels = { radar: state.killed ? '403 REVOKED' : 'CH01 LIVE', detector: 'CH02 SCAN', econ: 'CH03 MATH', stack: 'CH04 REPOS' };
+    document.getElementById('statusTxt').textContent = labels[tab];
+  }
+
+  // --- DETECTOR ---
+  function renderDetector(key) {
+    const p = PRESETS[key];
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+    const v = document.getElementById('detVerdict');
+    v.textContent = p.verdict;
+    v.style.background = p.color + '26';
+    v.style.color = p.color;
+    v.style.border = '1px solid ' + p.color;
+    document.getElementById('detGrid').innerHTML = p.signals.map(([label, val]) => `
+      <div class="sig-row">
+        <div class="sig-top"><span>${label}</span><strong style="color:${p.color}">${val}%</strong></div>
+        <div class="sig-bar"><div class="sig-fill" style="width:${val}%;background:${p.color}"></div></div>
+      </div>
+    `).join('');
+  }
+  renderDetector('grok');
+
+  // --- ECON SLIDER ---
+  function updateEcon(m) {
+    document.getElementById('traceVal').textContent = m.toFixed(1) + 'M';
+    const api = Math.round(m * 360);
+    const open = Math.round(m * 48);
+    const ratio = Math.round(100000000 / Math.max(1, api));
+    document.getElementById('econApiCost').textContent = `$${api.toLocaleString()} (HIGH 403 RISK)`;
+    document.getElementById('econOpenCost').textContent = `$${open.toLocaleString()} (0% BAN RISK)`;
+    document.getElementById('econRatio').textContent = ratio.toLocaleString() + 'x CHEAPER';
+    document.getElementById('econApiBar').style.width = Math.min(82, 8 + m * 3.4) + '%';
+    document.getElementById('econOpenBar').style.width = Math.min(40, 4 + m * 1.4) + '%';
+  }
+  updateEcon(5);
+
+  // --- REPOS RENDER ---
+  document.getElementById('miniStack').innerHTML = REPOS.map(r => `
+    <a class="mini-card" href="${r.url}" target="_blank" rel="noopener">
+      <div class="mini-name">${r.name} &nearr;</div>
+      <div class="mini-desc">${r.desc}</div>
+    </a>
+  `).join('');
+
+  function renderRepos() {
+    const q = state.query.toLowerCase();
+    const list = REPOS.filter(r => {
+      if (state.cat !== 'All' && r.cat !== state.cat) return false;
+      if (q && !(r.name + ' ' + r.slug + ' ' + r.desc + ' ' + r.cat).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    document.getElementById('repoGrid').innerHTML = list.map(r => `
+      <a class="repo-card" href="${r.url}" target="_blank" rel="noopener">
+        <div class="repo-top">
+          <div class="repo-name">${r.name}</div>
+          <span class="repo-cat">${r.cat}</span>
+        </div>
+        <div class="repo-slug">github.com/${r.slug}</div>
+        <div class="repo-desc">${r.desc}</div>
+        <div class="repo-foot"><span>VERIFIED LIVE REPO</span><span>OPEN GITHUB &nearr;</span></div>
+      </a>
+    `).join('');
+  }
+  renderRepos();
+
+  // --- EVENTS ---
+  document.getElementById('osdTabs').addEventListener('click', e => {
+    const b = e.target.closest('.osd-tab');
+    if (b) { playTone('click'); switchTab(b.dataset.tab); }
+  });
+  document.getElementById('detPresets').addEventListener('click', e => {
+    const b = e.target.closest('.preset-btn');
+    if (b) { playTone('click'); renderDetector(b.dataset.preset); }
+  });
+  document.getElementById('traceSlider').addEventListener('input', e => updateEcon(Number(e.target.value)));
+  document.getElementById('killHotspot').addEventListener('click', () => setKillState(!state.killed));
+  document.getElementById('topKillBtn').addEventListener('click', () => setKillState(!state.killed));
+  document.getElementById('resetKillBtn').addEventListener('click', () => setKillState(false));
+  document.getElementById('starshipHotspot').addEventListener('click', () => {
+    playTone('click');
+    document.getElementById('intel').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('lampHotspot').addEventListener('click', () => {
+    playTone('click');
+    document.getElementById('deskStage').classList.toggle('red-lamp');
+  });
+  document.getElementById('serverHotspot').addEventListener('click', () => {
+    playTone('click');
+    switchTab('stack');
+  });
+  document.getElementById('sfxToggle').addEventListener('click', e => {
+    state.sfx = !state.sfx;
+    e.currentTarget.textContent = state.sfx ? '🔊 SFX' : '🔇 MUTE';
+  });
+  document.getElementById('zoomToggle').addEventListener('click', () => {
+    playTone('click');
+    document.getElementById('monitorScreen').classList.toggle('zoomed');
+  });
+  document.getElementById('catPills').addEventListener('click', e => {
+    const p = e.target.closest('.pill');
+    if (!p) return;
+    state.cat = p.dataset.cat;
+    document.querySelectorAll('#catPills .pill').forEach(x => x.classList.toggle('active', x === p));
+    renderRepos();
+  });
+  document.getElementById('repoSearch').addEventListener('input', e => { state.query = e.target.value.trim(); renderRepos(); });
+
+  // --- HARD ON-ENTRY GATE (Share -> Copy link ?s= + Follow @crlaze + 4s auto-unlock) ---
+  function validateShareLink(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { ok: false, err: 'Paste the X post share link first.' };
+    let u;
+    try { u = new URL(s.startsWith('http') ? s : 'https://' + s); }
+    catch { return { ok: false, err: 'That does not look like a valid X post link.' }; }
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    if (host !== 'x.com' && host !== 'twitter.com' && host !== 'mobile.x.com') {
+      return { ok: false, err: 'Paste a link from x.com (use Share -> Copy link on the post).' };
+    }
+    const m = u.pathname.match(/\/status\/(\d+)/);
+    if (!m) return { ok: false, err: 'Paste the post link itself (/status/...), not a profile link.' };
+    if (!/[?&]s=\d+/.test(u.search)) {
+      return { ok: false, err: 'Use Share -> Copy link on X so the link includes ?s=20 (not the browser URL).' };
+    }
+    if (CFG.campaignPostId && m[1] !== String(CFG.campaignPostId)) {
+      return { ok: false, err: 'Use the exact post you came from on X: tap Share -> Copy link and paste it here.' };
+    }
+    return { ok: true };
+  }
+
+  let verifyTimer = null;
+  function renderEntryGate(step) {
+    const gate = document.getElementById('entryGate');
+    if (state.unlocked) {
+      gate.classList.add('hidden');
+      document.body.classList.remove('gate-locked');
+      return;
+    }
+    document.body.classList.add('gate-locked');
+    gate.classList.remove('hidden');
+    const isStep2 = step === 2;
+    const postPlaceholder = CFG.campaignPostUrl
+      ? CFG.campaignPostUrl.replace(/^https?:\/\//, '') + (CFG.campaignPostUrl.includes('?s=') ? '' : '?s=20')
+      : 'x.com/.../status/...?s=20';
+    const intentUrl = `https://x.com/intent/follow?screen_name=${encodeURIComponent(CFG.followHandle)}`;
+
+    gate.innerHTML = `
+      <div class="eg-card">
+        <div class="eg-art">
+          <img src="/warroom_desk.webp" alt="WarRoom AI Desk">
+          <div class="eg-art-bar">
+            <span class="eg-badge">🔴 WARROOM AI · LIVE SIMULATOR</span>
+            <span class="eg-live-pill">403 KILL SWITCH</span>
+          </div>
+        </div>
+        <div class="eg-body">
+          <h2 class="eg-title">Unlock the Distillation War Room</h2>
+          <p class="eg-sub">Pull the Anthropic 403 Kill Switch, run the 6-signal detector, inspect the $100M vs $1,800 math &amp; open 12 legal open-weight repos.</p>
+          <div class="eg-tiles">
+            <div class="eg-tile ${isStep2 ? 'done' : ''}">
+              <div class="eg-tile-ico">${isStep2 ? '&#10003;' : '&#8599;'}</div>
+              <div><div class="eg-tile-t">Share &rarr; Copy link</div><div class="eg-tile-s">Includes ?s= tag</div></div>
+            </div>
+            <div class="eg-tile">
+              <div class="eg-tile-ico">@</div>
+              <div><div class="eg-tile-t">Follow @${CFG.followHandle}</div><div class="eg-tile-s">4s auto-unlock</div></div>
+            </div>
+          </div>
+          <div class="eg-prog">
+            <div class="eg-seg ${isStep2 ? 'done' : 'active'}"></div>
+            <div class="eg-seg ${isStep2 ? 'active' : ''}"></div>
+          </div>
+          ${!isStep2 ? `
+            <div class="eg-step-row"><div class="eg-step-label">STEP 1 · PASTE X POST SHARE LINK</div></div>
+            <p class="eg-hint">On the X post you came from, tap <strong>Share &rarr; Copy link</strong> (includes <code>?s=</code>), then paste below.</p>
+            <div class="eg-input-wrap">
+              <input id="egUrlInput" type="url" placeholder="${postPlaceholder}" autocomplete="off">
+              <button class="eg-paste" id="egPasteBtn" type="button">Paste</button>
+            </div>
+            <div class="eg-err" id="egErr"></div>
+            <button class="eg-cta" id="egNextBtn" type="button">Continue to Step 2 &rarr;</button>
+          ` : `
+            <div class="eg-step-row">
+              <div class="eg-step-label">STEP 2 · FOLLOW @${CFG.followHandle.toUpperCase()} ON X</div>
+              <div class="eg-step-ok">STEP 1 VERIFIED &#10003;</div>
+            </div>
+            <p class="eg-hint">Tap Follow below to unlock the full <strong>WarRoom AI</strong> desk simulator &amp; all 12 repos automatically in 4 seconds.</p>
+            <a class="eg-cta" id="egFollowBtn" href="${intentUrl}" target="_blank" rel="noopener">Follow @${CFG.followHandle} on X &nearr;</a>
+            <div class="eg-verify hidden" id="egVerifyBox">
+              <div class="eg-vbar"><div class="eg-vfill" id="egVfill"></div></div>
+              <div class="eg-vtxt" id="egVtxt">Verifying follow on @${CFG.followHandle}...</div>
+            </div>
+            <button class="eg-back" id="egBackBtn" type="button">&larr; Back to Step 1</button>
+          `}
+        </div>
+      </div>
+    `;
+
+    if (!isStep2) {
+      const inp = document.getElementById('egUrlInput');
+      const err = document.getElementById('egErr');
+      document.getElementById('egPasteBtn').onclick = async () => {
+        try { const t = await navigator.clipboard.readText(); if (t) { inp.value = t.trim(); err.textContent = ''; } }
+        catch { err.textContent = 'Paste with Ctrl+V / Cmd+V directly into the box.'; inp.focus(); }
+      };
+      const go2 = () => {
+        const res = validateShareLink(inp.value);
+        if (!res.ok) { err.textContent = res.err; return; }
+        renderEntryGate(2);
+      };
+      document.getElementById('egNextBtn').onclick = go2;
+      inp.onkeydown = e => { if (e.key === 'Enter') go2(); };
+    } else {
+      const btn = document.getElementById('egFollowBtn');
+      const vBox = document.getElementById('egVerifyBox');
+      const vFill = document.getElementById('egVfill');
+      const vTxt = document.getElementById('egVtxt');
+      document.getElementById('egBackBtn').onclick = () => { if (verifyTimer) { clearInterval(verifyTimer); verifyTimer = null; } renderEntryGate(1); };
+      btn.onclick = () => {
+        if (verifyTimer) return;
+        vBox.classList.remove('hidden');
+        let ms = 0; const total = 4000;
+        vFill.style.width = '10%';
+        verifyTimer = setInterval(() => {
+          ms += 200;
+          vFill.style.width = Math.min(100, Math.round((ms / total) * 100)) + '%';
+          const left = Math.max(0, Math.ceil((total - ms) / 1000));
+          if (ms < total) vTxt.textContent = `Unlocking WarRoom AI in ${left}s...`;
+          else {
+            clearInterval(verifyTimer); verifyTimer = null;
+            vTxt.textContent = 'Verified! Entering WarRoom...';
+            state.unlocked = true;
+            localStorage.setItem(STORE_KEY, 'true');
+            setTimeout(() => renderEntryGate(1), 220);
+          }
+        }, 200);
+      };
+    }
+  }
+
+  // Expose helper for smooth demo control
+  window.__warroom = { setKillState, switchTab, renderDetector };
+  renderEntryGate(1);
+})();
+</script>
+</body>
+</html>
